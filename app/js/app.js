@@ -161,11 +161,13 @@
       '<section class="hero">' +
         '<div class="hero-glow"></div>' +
         '<div class="eyebrow">SEPT 4–6 · AFRO+ FEST</div>' +
-        '<div class="lockup">' +
-          '<h1 class="lockup__your">Your</h1>' +
-          '<div class="wordmark">MAYJA</div>' +
-          '<div class="lockup__match">MATCH</div>' +
-        '</div>' +
+        // One heading for the whole name, so "Your Mayja Match" reads as a
+        // single title rather than three unrelated blocks.
+        '<h1 class="lockup">' +
+          '<span class="lockup__word">Your</span>' +
+          '<span class="wordmark">MAYJA</span>' +
+          '<span class="lockup__word">Match</span>' +
+        '</h1>' +
         '<p class="hero__sub">Find the scent that smells like <em>you</em> — ' +
           'shopping for ' + G.word + ' right now.</p>' +
       '</section>' +

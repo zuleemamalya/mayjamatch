@@ -447,15 +447,18 @@ img { display: block; max-width: 100%; }
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
+  margin: 0;
 }
 
-.lockup__your {
-  margin: 0;
+/* "Your" and "Match" share one setting so they cannot drift apart — they read
+   as a matched pair bracketing the MAYJA wordmark, which keeps the logo face. */
+.lockup__word {
   font-family: var(--serif);
   font-weight: 600;
   font-style: italic;
   font-size: clamp(22px, 4.4vw, 30px);
   line-height: 1;
+  letter-spacing: normal;
   color: var(--ink);
 }
 
@@ -470,18 +473,6 @@ img { display: block; max-width: 100%; }
   background-clip: text;
   color: transparent;
   animation: shimmer 5s linear infinite;
-}
-
-/* Same face, style and weight as "Your", so the two serif words bracket the
-   MAYJA wordmark. Sized up a little against the old Julius Sans One setting:
-   Cormorant's caps are shorter, so matching px would have read smaller. */
-.lockup__match {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(15px, 3vw, 21px);
-  letter-spacing: .42em;
-  color: var(--ink);
 }
 
 .hero__sub {
