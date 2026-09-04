@@ -51,7 +51,8 @@ python3 app/tools/bundle.py mayja-match.html      # run from the repo root
 
 ## Screens
 
-`MATCH` (home) · `search` · `quiz` · `results` · `FAMILIES` · `STAFF` · `PRICES`,
+`MATCH` (home) · `search` · `quiz` · `results` · `FAMILIES` · `STAFF` · `PRICES`
+(which doubles as a tap-to-total calculator),
 plus the PAY sheet and the Join modal as overlays. The current screen is in the
 URL hash, so the hardware back button works: it closes an open overlay first,
 then walks back a screen.
@@ -65,8 +66,11 @@ hard-coded anywhere else.
   appears immediately in the family strip, the Families screen, the staff cheat
   sheet, and becomes eligible for quiz results. `tags` control quiz scoring.
 - **New designer fragrance customers ask for** — add to `DUPES` with `m` listing
-  three `SCENTS` ids in rank order. It becomes searchable at once.
-- **Prices** — edit `PRICES`.
+  three `SCENTS` ids in rank order. It becomes searchable at once. There are 113
+  of them (62 her, 51 him); names must stay unique within a gender, since
+  `pickDupe()` looks them up by name.
+- **Prices** — edit `PRICES`. The PRICES screen reads the same list, so a new
+  line is immediately tappable in the calculator.
 
 Quiz scoring lives in `revealMatches()` in `js/app.js`: a family match counts 3,
 each matching mood chip counts 2, and catalogue order breaks ties.
@@ -99,16 +103,12 @@ booth opens.
 The Instagram QR is generated locally rather than pulled from a QR web service,
 so the Follow card scans without internet.
 
-## Staff toggles
+## Motion
 
-At the bottom of the **STAFF** screen, under *Display*:
-
-- **Afro+ Fest branding** — the purple fest badge and the glow behind the home
-  hero. Off gives a pure Mayja black-and-gold look.
-- **Reduce motion** — turns off the scroll fade/zoom animations.
-
-Both persist per device in `localStorage`. The OS-level "reduce motion" setting
-is honoured independently.
+Scroll fade/zoom animations are always on. The only thing that suppresses them
+is the viewer's OS "reduce motion" accessibility setting, honoured in both
+`styles.css` and `observeAnims()` in `js/app.js`. Afro+ Fest branding is always
+shown.
 
 ## Lead capture
 
@@ -125,6 +125,31 @@ at the top of `js/app.js` — change them there and re-run
 The QR encodes `SMSTO:`, which is what phone cameras and scanner apps agree on
 for "text this number with this message". The tap link uses `sms:…?&body=`,
 the spelling both iOS and Android prefill from.
+
+## The price calculator
+
+The PRICES screen is the till. Tapping a line adds one; the − beside a line
+takes one off; the running total and item count stay pinned under the header
+while the list scrolls, with CLEAR to reset. The cart lives in `state.cart`
+(price index → quantity) and is deliberately not persisted — it should be empty
+for the next customer.
+
+The sticky offset comes from `--masthead-h` in `styles.css`, which has a
+separate value under the phone breakpoint. If the header's height changes, that
+variable has to change with it.
+
+## Payments
+
+The Venmo and Zelle codes are Madonna's own, exported from the apps. Both encode
+https universal links, which is what makes a phone open the installed app rather
+than a web page; the OPEN … APP buttons beneath them use the identical URLs, so
+tapping and scanning land in the same place. A `venmo://` style custom scheme
+would look more direct but phone cameras refuse to open one from a QR, so
+scanning would silently fail.
+
+Note the Zelle code credits `madonnacampbell6@gmail.com`, while the card shows
+`410-841-9918` for anyone paying by hand. Both need to be enrolled with Zelle
+for both routes to work.
 
 ## Known limits
 

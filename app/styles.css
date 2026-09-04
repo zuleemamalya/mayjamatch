@@ -199,6 +199,8 @@
   --sans: 'Jost', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --display: 'Julius Sans One', 'Optima', 'Gill Sans', var(--sans);
 
+  --masthead-h: 77px;
+
   --shell: 860px;
   --gutter: 18px;
   --nav-h: 118px;
@@ -291,21 +293,11 @@ img { display: block; max-width: 100%; }
   transform: scale(.94) translateY(28px);
 }
 
-/* Staff "reduce motion" toggle, and the OS-level preference, kill all of it. */
-.reduce-motion [data-anim],
-.reduce-motion .screen,
-.reduce-motion .sheet-scrim,
-.reduce-motion .hero-glow,
-.reduce-motion .orb,
-.reduce-motion .wordmark,
-.reduce-motion .pay-fab {
   animation: none !important;
   transition: none !important;
   opacity: 1;
   transform: none;
 }
-.reduce-motion [data-anim].is-out { opacity: 1; transform: none; }
-.reduce-motion .wordmark { color: var(--gold-lt); background: none; -webkit-text-fill-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -891,7 +883,7 @@ img { display: block; max-width: 100%; }
   font-size: 15px;
 }
 
-.scan__tel {
+.tap-link {
   display: inline-block;
   margin-top: 10px;
   border: 1px solid rgba(var(--gold-lt-rgb), .5);
@@ -904,8 +896,8 @@ img { display: block; max-width: 100%; }
   color: var(--gold-mid);
   transition: background .2s ease, transform .1s ease;
 }
-.scan__tel:hover { background: rgba(var(--gold-lt-rgb), .12); color: var(--gold-lt); }
-.scan__tel:active { transform: scale(.97); }
+.tap-link:hover { background: rgba(var(--gold-lt-rgb), .12); color: var(--gold-lt); }
+.tap-link:active { transform: scale(.97); }
 
 /* ============================================================
    Sub-screen headings
@@ -1427,7 +1419,6 @@ img { display: block; max-width: 100%; }
 .cheat__say { margin-top: 4px; font-size: 13px; color: var(--gold); }
 
 .quick {
-  margin-top: 22px;
   border: 1px solid rgba(var(--violet-rgb), .35);
   border-radius: 18px;
   padding: 20px;
@@ -1522,53 +1513,59 @@ img { display: block; max-width: 100%; }
 }
 .tricks b { color: var(--gold-mid); font-weight: 600; }
 
-/* Staff-only display toggles */
-.toggles { display: flex; flex-direction: column; gap: 4px; }
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 2px;
-  cursor: pointer;
-}
-.toggle input {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: 0 0 auto;
-  width: 44px;
-  height: 26px;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--gold-rgb), .4);
-  background: var(--bg);
-  position: relative;
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease;
-}
-.toggle input::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--dim);
-  transition: transform .2s ease, background .2s ease;
-}
-.toggle input:checked {
-  background: rgba(var(--gold-lt-rgb), .2);
-  border-color: rgba(240, 212, 138, .9);
-}
-.toggle input:checked::after {
-  transform: translateX(18px);
-  background: var(--gold-mid);
-}
-.toggle__text { font-size: 14px; color: var(--muted); }
-.toggle__text b { display: block; color: var(--gold-mid); font-weight: 600; }
-
 /* ============================================================
    Prices
    ============================================================ */
+/* Running total, pinned below the sticky masthead while the list scrolls. */
+.tally {
+  position: sticky;
+  top: var(--masthead-h);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 16px;
+  padding: 12px 18px;
+  border: 1px solid rgba(var(--gold-lt-rgb), .45);
+  border-radius: 16px;
+  background: linear-gradient(150deg, #1c130a, #0e0a06);
+  box-shadow: 0 10px 26px rgba(6, 4, 2, .55);
+}
+.tally__count {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.tally__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tally__total {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--gold-mid);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.tally__clear {
+  border: 1px solid rgba(var(--gold-rgb), .4);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  color: var(--dim);
+  transition: color .2s ease, border-color .2s ease, transform .1s ease;
+}
+.tally__clear:hover { color: var(--gold); border-color: rgba(var(--gold-lt-rgb), .6); }
+.tally__clear:active { transform: scale(.94); }
+
 .price-card {
   border: 1px solid rgba(var(--gold-rgb), .3);
   border-radius: 22px;
@@ -1577,12 +1574,24 @@ img { display: block; max-width: 100%; }
 }
 .price-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
-  padding: 12px 0;
   border-bottom: 1px solid rgba(var(--gold-rgb), .1);
 }
 .price-row:last-child { border-bottom: none; }
+
+.price-row__add {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 13px 0;
+  text-align: left;
+  transition: opacity .15s ease;
+}
+.price-row__add:active { opacity: .55; }
+
 .price-row__n { font-size: 15.5px; color: var(--ink); }
 .price-row__dots {
   flex: 1;
@@ -1594,7 +1603,44 @@ img { display: block; max-width: 100%; }
   font-weight: 700;
   font-size: 17px;
   color: var(--gold-mid);
+  /* Cormorant defaults to old-style figures; a till needs even digit heights. */
+  font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* Reserved whether or not the row has a quantity, so nothing shifts on tap. */
+.price-row__step {
+  flex: 0 0 auto;
+  width: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.price-row__sub {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--gold-rgb), .45);
+  color: var(--gold);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform .1s ease, background .2s ease;
+}
+.price-row__sub:hover { background: rgba(var(--gold-lt-rgb), .14); }
+.price-row__sub:active { transform: scale(.9); }
+.price-row__qty {
+  min-width: 26px;
+  text-align: center;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gold-ink);
+  background: var(--gold-grad);
+  border-radius: 999px;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.price-row.is-on .price-row__n { color: var(--gold-lt); }
 .price-note {
   margin: 18px 4px 0;
   text-align: center;
@@ -1791,6 +1837,7 @@ img { display: block; max-width: 100%; }
 .pay-card__handle { margin-top: 10px; font-size: 14px; color: var(--ink); }
 .pay-card__value { margin-top: 6px; font-size: 15px; color: var(--ink); }
 .pay-card__meta { font-size: 12px; color: var(--dim); }
+.pay-card .tap-link { margin-top: 12px; font-size: 11.5px; padding: 8px 16px; }
 
 /* ============================================================
    Responsive — phones
@@ -1817,6 +1864,11 @@ img { display: block; max-width: 100%; }
   .upsell__body { padding: 14px 16px; }
 
   .quick__row { grid-template-columns: 1fr; gap: 2px; }
+
+  :root { --masthead-h: 64px; }
+  .tally { padding: 10px 14px; }
+  .tally__total { font-size: 26px; }
+  .price-card { padding: 6px 16px; }
 
   /* Narrow phones: stack the code above the copy rather than squeezing both. */
   .scan--sm { grid-template-columns: 1fr; justify-items: center; text-align: center; }

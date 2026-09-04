@@ -18,7 +18,6 @@
       PRICES = D.PRICES, byId = D.byId;
 
   var IMG = 'assets/img/';
-  var PREFS_KEY = 'mayja-match.prefs';
 
   /* Lead capture is a text, not a form. The customer scans and their phone
    * opens Messages with the number and the message already filled in; sending
@@ -32,6 +31,20 @@
   var SMS_TEXT = 'Hey, new Mayja Skin fan here!';
   var SMS_HREF = 'sms:' + TEL + '?&body=' + encodeURIComponent(SMS_TEXT);
 
+  /* The exact URLs Madonna's own Venmo and Zelle codes encode. They are
+   * https universal links, which is what makes a phone hand off to the
+   * installed app instead of opening a web page — a venmo:// style scheme
+   * would look more direct but phone cameras refuse to open one from a QR,
+   * so scanning would silently do nothing. Tapping and scanning therefore
+   * land in the same place. */
+  var VENMO_URL = 'https://venmo.com/code?user_id=2634345269428224618&created=1788196625.238504';
+  var ZELLE_URL = 'https://enroll.zellepay.com/qr-codes?data=' +
+    'eyJuYW1lIjoiTUFET05OQSIsImFjdGlvbiI6InBheW1lbnQiLCJ0b2tlbiI6Im1hZG9ubmFjYW1wYmVsbDZAZ21haWwuY29tIn0=';
+
+  /* The OS accessibility setting is the only thing that suppresses motion. */
+  var reducedMotion = window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ---------------------------------------------------------------- state */
 
   var state = {
@@ -42,21 +55,10 @@
     chips: [],
     resultIds: [],
     matchNote: '',
+    cart: {},          // price-list index -> quantity
     payOpen: false,
     joinOpen: false
   };
-
-  /* Staff display toggles, remembered across the three festival days. */
-  var prefs = { festGlow: true, reduceMotion: false };
-  try {
-    var saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    if (typeof saved.festGlow === 'boolean') prefs.festGlow = saved.festGlow;
-    if (typeof saved.reduceMotion === 'boolean') prefs.reduceMotion = saved.reduceMotion;
-  } catch (e) { /* private mode — fall back to defaults */ }
-
-  function savePrefs() {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
-  }
 
   /* ---------------------------------------------------------------- utils */
 
@@ -99,7 +101,7 @@
         '<div class="scan__body">' +
           '<p class="scan__how">Scan it — your phone opens a text to us that already ' +
             'says <em>“' + esc(SMS_TEXT) + '”</em>. Hit send and you’re on the list.</p>' +
-          '<a class="scan__tel" href="' + SMS_HREF + '">Or tap to text ' + TEL_DISPLAY + '</a>' +
+          '<a class="tap-link" href="' + SMS_HREF + '">Or tap to text ' + TEL_DISPLAY + '</a>' +
         '</div>' +
       '</div>';
   }
@@ -157,7 +159,7 @@
     return '' +
     '<main class="screen screen--home">' +
       '<section class="hero">' +
-        (prefs.festGlow ? '<div class="hero-glow"></div>' : '') +
+        '<div class="hero-glow"></div>' +
         '<div class="eyebrow">SEPT 4–6 · AFRO+ FEST</div>' +
         '<div class="lockup">' +
           '<h1 class="lockup__your">Your</h1>' +
@@ -453,47 +455,83 @@
       '</div>' +
       '<p class="screen-sub" style="margin:6px 0 20px">Don’t just list notes — ask: ' +
         '<em>“Do you like sweet, fruity, floral, warm, or fresh?”</em> Then go straight to the family.</p>' +
-      '<div class="stack" style="gap:14px">' + sheets + '</div>' +
 
+      // The lookup table leads: it is what staff reach for mid-conversation.
+      // The full family sheets sit below for when there is time to browse.
       '<section class="quick">' +
         '<h3>10-Second Customer Match</h3>' +
         '<div class="stack" style="gap:10px">' + quick + '</div>' +
       '</section>' +
 
-      closer +
+      '<div class="stack" style="gap:14px; margin-top:22px">' + sheets + '</div>' +
 
-      '<section class="staff-panel">' +
-        '<h3>Display</h3>' +
-        '<div class="toggles">' +
-          '<label class="toggle">' +
-            '<input type="checkbox" data-pref="festGlow"' + (prefs.festGlow ? ' checked' : '') + '>' +
-            '<span class="toggle__text"><b>Afro+ Fest branding</b>' +
-              'Purple fest badge and the glow behind the home hero.</span>' +
-          '</label>' +
-          '<label class="toggle">' +
-            '<input type="checkbox" data-pref="reduceMotion"' + (prefs.reduceMotion ? ' checked' : '') + '>' +
-            '<span class="toggle__text"><b>Reduce motion</b>' +
-              'Turns off the scroll fade/zoom animations.</span>' +
-          '</label>' +
-        '</div>' +
-      '</section>' +
+      closer +
     '</main>';
   }
 
+  /** Dollar amount from a price string like "$30". */
+  function amount(p) { return parseFloat(String(p).replace(/[^0-9.]/g, '')) || 0; }
+
+  function money(n) {
+    return '$' + (n % 1 === 0 ? n : n.toFixed(2));
+  }
+
+  function cartTotals() {
+    var count = 0, total = 0;
+    Object.keys(state.cart).forEach(function (i) {
+      var qty = state.cart[i];
+      count += qty;
+      total += qty * amount(PRICES[i][1]);
+    });
+    return { count: count, total: total };
+  }
+
+  /* The price list doubles as the till: tap a line to ring it up, and the
+   * running total stays pinned under the header while the list scrolls. */
   function pricesScreen() {
+    var t = cartTotals();
+
+    var rows = PRICES.map(function (p, i) {
+      var qty = state.cart[i] || 0;
+      return '' +
+        '<div class="price-row' + (qty ? ' is-on' : '') + '">' +
+          '<button class="price-row__add" data-add="' + i + '"' +
+            ' aria-label="Add ' + esc(p[0]) + ', ' + esc(p[1]) + '">' +
+            '<span class="price-row__n">' + esc(p[0]) + '</span>' +
+            '<span class="price-row__dots"></span>' +
+            '<span class="price-row__p">' + esc(p[1]) + '</span>' +
+          '</button>' +
+          '<div class="price-row__step">' +
+            (qty
+              ? '<button class="price-row__sub" data-sub="' + i + '"' +
+                  ' aria-label="Remove one ' + esc(p[0]) + '">−</button>' +
+                '<span class="price-row__qty">' + qty + '</span>'
+              : '') +
+          '</div>' +
+        '</div>';
+    }).join('');
+
     return '' +
     '<main class="screen screen--sub">' +
-      '<h2 class="screen-title screen-title--flush">Price List</h2>' +
-      '<p class="screen-sub">Mayja Skin × Afro+ Fest · Sept 4–6 · 1–10 PM</p>' +
-      '<section class="price-card" data-anim>' + PRICES.map(function (p) {
-        return '' +
-          '<div class="price-row">' +
-            '<div class="price-row__n">' + esc(p[0]) + '</div>' +
-            '<div class="price-row__dots"></div>' +
-            '<div class="price-row__p">' + esc(p[1]) + '</div>' +
-          '</div>';
-      }).join('') + '</section>' +
-      '<p class="price-note" data-anim>All natural, thoughtfully crafted, intentional improvement ' +
+      '<div class="price-head">' +
+        '<div>' +
+          '<h2 class="screen-title screen-title--flush">Price List</h2>' +
+          '<p class="screen-sub" style="margin:0">Tap a line to add it up.</p>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="tally" role="status" aria-live="polite">' +
+        '<div class="tally__count">' +
+          (t.count ? t.count + (t.count === 1 ? ' item' : ' items') : 'Nothing added yet') +
+        '</div>' +
+        '<div class="tally__right">' +
+          '<div class="tally__total">' + money(t.total) + '</div>' +
+          (t.count ? '<button class="tally__clear" data-clear>CLEAR</button>' : '') +
+        '</div>' +
+      '</div>' +
+
+      '<section class="price-card">' + rows + '</section>' +
+      '<p class="price-note">All natural, thoughtfully crafted, intentional improvement ' +
         'of your skin. Carefully sourced &amp; incorporating all things amazing. ' +
         '<span>Indulge your senses.</span></p>' +
     '</main>';
@@ -508,12 +546,11 @@
 
   function header() {
     var isHer = state.gender === 'her';
-    var tagClass = prefs.festGlow ? 'fest-tag fest-tag--glow' : 'fest-tag fest-tag--quiet';
     return '' +
     '<header class="masthead">' +
       '<button class="brand" data-nav="home" aria-label="Your Mayja Match — home">' +
         '<img class="brand__logo" src="' + IMG + 'mayja-logo.png" alt="Mayja Skin">' +
-        '<span class="' + tagClass + '">× AFRO+ FEST</span>' +
+        '<span class="fest-tag fest-tag--glow">× AFRO+ FEST</span>' +
       '</button>' +
       '<div class="gender-switch" role="group" aria-label="Shopping for">' +
         '<button data-gender="her" aria-pressed="' + isHer + '">HER</button>' +
@@ -581,12 +618,16 @@
             '<img class="pay-card__qr" src="' + IMG + 'qr-venmo.png" alt="Venmo QR code for @Madonna-Campbell">' +
             '<div class="pay-card__handle">@Madonna-Campbell</div>' +
             '<div class="pay-card__meta">Madonna Campbell</div>' +
+            '<a class="tap-link" href="' + VENMO_URL + '">OPEN VENMO APP</a>' +
           '</div>' +
           '<div class="pay-card pay-card--qr">' +
             '<div class="pay-card__label pay-card__label--zelle">ZELLE</div>' +
-            '<img class="pay-card__qr" src="' + IMG + 'qr-zelle.png" alt="Zelle QR code for 410-841-9918">' +
+            '<img class="pay-card__qr" src="' + IMG + 'qr-zelle.png" alt="Zelle QR code for Madonna Campbell">' +
+            // Note: the code itself credits madonnacampbell6@gmail.com. This
+            // number is what the design specified for anyone paying by hand.
             '<div class="pay-card__handle">410-841-9918</div>' +
             '<div class="pay-card__meta">Madonna Campbell</div>' +
+            '<a class="tap-link" href="' + ZELLE_URL + '">OPEN ZELLE APP</a>' +
           '</div>' +
         '</div>' +
         '<div class="pay-grid pay-grid--half">' +
@@ -614,7 +655,7 @@
    * below the fold, then let the observer fade them in and out on scroll — so
    * whatever is on screen at load is already painted, never a blank first frame. */
   function observeAnims() {
-    if (prefs.reduceMotion || !('IntersectionObserver' in window)) return;
+    if (reducedMotion || !('IntersectionObserver' in window)) return;
 
     if (!io) {
       io = new IntersectionObserver(function (entries) {
@@ -631,8 +672,6 @@
 
   function render() {
     if (io) { io.disconnect(); io = null; }
-
-    document.body.classList.toggle('reduce-motion', prefs.reduceMotion);
 
     var overlay = state.payOpen ? paySheet() : (state.joinOpen ? joinModal() : '');
     document.body.style.overflow = overlay ? 'hidden' : '';
@@ -729,6 +768,15 @@
     go('results', { resultIds: d.m, matchNote: 'MATCHED TO ' + d.n.toUpperCase() });
   }
 
+  /** Ring an item up or take one off; zero quantities drop out of the cart. */
+  function addToCart(index, delta) {
+    var cart = Object.assign({}, state.cart);
+    var qty = (cart[index] || 0) + delta;
+    if (qty > 0) cart[index] = qty;
+    else delete cart[index];
+    set({ cart: cart });
+  }
+
   function closeOverlays() {
     if (state.payOpen || state.joinOpen) set({ payOpen: false, joinOpen: false });
   }
@@ -750,6 +798,14 @@
       set(el.getAttribute('data-open') === 'pay' ? { payOpen: true } : { joinOpen: true });
       return;
     }
+
+    el = e.target.closest('[data-sub]');
+    if (el) { addToCart(el.getAttribute('data-sub'), -1); return; }
+
+    el = e.target.closest('[data-add]');
+    if (el) { addToCart(el.getAttribute('data-add'), 1); return; }
+
+    if (e.target.closest('[data-clear]')) { set({ cart: {} }); return; }
 
     el = e.target.closest('[data-nav]');
     if (el) {
@@ -792,14 +848,6 @@
       poke({ query: e.target.value });
       renderHits();
     }
-  });
-
-  root.addEventListener('change', function (e) {
-    var el = e.target;
-    if (!el.hasAttribute || !el.hasAttribute('data-pref')) return;
-    prefs[el.getAttribute('data-pref')] = el.checked;
-    savePrefs();
-    render();
   });
 
   document.addEventListener('keydown', function (e) {
