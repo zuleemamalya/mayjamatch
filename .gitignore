@@ -1,0 +1,16 @@
+# Local tooling only — the site itself is plain static files.
+node_modules/
+package-lock.json
+
+# Single-file bundle produced by app/tools/bundle.py
+mayja-match.html
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
