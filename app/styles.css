@@ -646,9 +646,13 @@ img { display: block; max-width: 100%; }
   position: relative;
   display: flex;
   align-items: center;
+  /* Hug the bubbles, so the bottle's left:50% is the middle of the Venn
+     overlap rather than the middle of whatever card contains it. */
+  width: fit-content;
 }
 .orbs--center {
-  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
   margin-bottom: 10px;
 }
 
