@@ -37,7 +37,16 @@ js/app.js                  state, screen templates, event handling
 assets/img/                logo, CEO cutout, bottle badge, QR codes, upsell photo
 assets/fonts/              Cormorant Garamond, Jost, Julius Sans One (woff2)
 tools/build-assets.py      regenerates assets/img from ../project/
+tools/bundle.py            flattens the app into one self-contained HTML file
 manifest.webmanifest       add-to-home-screen metadata
+```
+
+`tools/bundle.py` exists because some hosts (an Artifact, an email attachment,
+a USB stick) want a single document. It inlines the CSS, JS, images and the
+`latin` font subsets as data URIs — about 0.8 MB, and behaves identically:
+
+```
+python3 app/tools/bundle.py mayja-match.html      # run from the repo root
 ```
 
 ## Screens

@@ -165,6 +165,10 @@
    Tokens
    ============================================================ */
 :root {
+  /* The brand commits to one visual world — black and gold, no light mode.
+     Declared so form controls and scrollbars follow rather than render light. */
+  color-scheme: dark;
+
   --bg: #0c0906;
   --bg-2: #241708;
   --panel: #120d07;
@@ -276,15 +280,15 @@ img { display: block; max-width: 100%; }
   50%      { opacity: 1; }
 }
 
-/* Scroll-reveal: elements start hidden, the observer reveals them. */
+/* Scroll-reveal. Elements rest VISIBLE — the observer only hides the ones that
+   start below the fold — so the first painted frame is already complete and
+   nothing is stranded blank if scripting or the observer never runs. */
 [data-anim] {
-  opacity: 0;
-  transform: scale(.94) translateY(28px);
   transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1);
 }
-[data-anim].is-in {
-  opacity: 1;
-  transform: none;
+[data-anim].is-out {
+  opacity: 0;
+  transform: scale(.94) translateY(28px);
 }
 
 /* Staff "reduce motion" toggle, and the OS-level preference, kill all of it. */
@@ -300,6 +304,7 @@ img { display: block; max-width: 100%; }
   opacity: 1;
   transform: none;
 }
+.reduce-motion [data-anim].is-out { opacity: 1; transform: none; }
 .reduce-motion .wordmark { color: var(--gold-lt); background: none; -webkit-text-fill-color: currentColor; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -310,7 +315,7 @@ img { display: block; max-width: 100%; }
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  [data-anim] { opacity: 1; transform: none; }
+  [data-anim].is-out { opacity: 1; transform: none; }
 }
 
 /* ============================================================

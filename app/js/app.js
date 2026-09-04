@@ -600,20 +600,23 @@
 
   var io = null;
 
+  /* Elements rest visible (see styles.css). We only hide the ones that start
+   * below the fold, then let the observer fade them in and out on scroll — so
+   * whatever is on screen at load is already painted, never a blank first frame. */
   function observeAnims() {
-    if (prefs.reduceMotion) return;
-    if (!('IntersectionObserver' in window)) {
-      [].forEach.call(document.querySelectorAll('[data-anim]'), function (el) {
-        el.classList.add('is-in');
-      });
-      return;
-    }
+    if (prefs.reduceMotion || !('IntersectionObserver' in window)) return;
+
     if (!io) {
       io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { e.target.classList.toggle('is-in', e.isIntersecting); });
+        entries.forEach(function (e) { e.target.classList.toggle('is-out', !e.isIntersecting); });
       }, { threshold: 0.12 });
     }
-    [].forEach.call(document.querySelectorAll('[data-anim]'), function (el) { io.observe(el); });
+
+    var fold = window.innerHeight;
+    [].forEach.call(document.querySelectorAll('[data-anim]'), function (el) {
+      if (el.getBoundingClientRect().top > fold) el.classList.add('is-out');
+      io.observe(el);
+    });
   }
 
   function render() {
@@ -655,12 +658,19 @@
   /** Update state without repainting — for text inputs mid-keystroke. */
   function poke(patch) { set(patch, { silent: true }); }
 
+  /* Some embedding contexts refuse history writes; navigation must not depend
+   * on them, so every call is best-effort. */
+  function pushScreen(screen) {
+    try {
+      if (history.state && history.state.screen === screen) return;
+      history.pushState({ screen: screen }, '', '#' + screen);
+    } catch (e) { /* history unavailable — screen state still lives in `state` */ }
+  }
+
   function go(screen, patch) {
-    var next = Object.assign({ screen: screen }, patch || {});
-    set(next);
+    set(Object.assign({ screen: screen }, patch || {}));
     window.scrollTo(0, 0);
-    if (history.state && history.state.screen === screen) return;
-    history.pushState({ screen: screen }, '', '#' + screen);
+    pushScreen(screen);
   }
 
   function setGender(which) {
@@ -807,7 +817,7 @@
   window.addEventListener('popstate', function (e) {
     if (state.payOpen || state.joinOpen) {
       closeOverlays();
-      history.pushState({ screen: state.screen }, '', '#' + state.screen);
+      pushScreen(state.screen);
       return;
     }
     var screen = (e.state && e.state.screen) || 'home';
@@ -820,6 +830,8 @@
 
   var start = (location.hash || '').replace('#', '');
   if (SCREENS[start] && start !== 'results') state.screen = start;
-  history.replaceState({ screen: state.screen }, '', '#' + state.screen);
+  try {
+    history.replaceState({ screen: state.screen }, '', '#' + state.screen);
+  } catch (e) { /* see pushScreen */ }
   render();
 }());
