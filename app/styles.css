@@ -843,44 +843,69 @@ img { display: block; max-width: 100%; }
 .btn-close:active { transform: scale(.92); }
 .btn-close--sm { width: 32px; height: 32px; font-size: 14px; }
 
-.field {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+/* ============================================================
+   Scan to text — lead capture
+   ============================================================ */
+.scan {
+  display: grid;
+  gap: 14px 16px;
+  align-items: center;
 }
-.field input {
-  flex: 1;
-  min-width: 170px;
-  border: 1px solid rgba(var(--gold-rgb), .4);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--ink);
-  padding: 11px 18px;
+
+/* In the Join modal the code is the point, so it leads, centred and large
+   enough to scan off a tablet held at arm's length. */
+.scan--lg {
+  justify-items: center;
+  text-align: center;
+}
+.scan--lg .scan__qr { width: 190px; height: 190px; }
+
+/* On the results screen it sits beside the copy — the match is the hero there. */
+.scan--sm {
+  grid-template-columns: 116px 1fr;
+}
+.scan--sm .scan__qr { width: 116px; height: 116px; }
+
+.scan__qr {
+  border-radius: 12px;
+  background: #fff;
+  padding: 7px;
+  object-fit: contain;
+}
+
+/* Two classes, to outrank `.modal p` — the instruction stays body copy in both
+   placements so the quoted message is the only italic thing in the block. */
+.scan .scan__how {
+  margin: 0;
   font-family: var(--sans);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.scan__how em {
+  color: var(--gold-lt);
+  font-family: var(--serif);
+  font-style: italic;
   font-size: 15px;
 }
-.field input::placeholder { color: var(--faint); }
-.field button {
-  border-radius: 999px;
-  padding: 11px 22px;
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 14px;
-  letter-spacing: .06em;
-  color: var(--gold-ink);
-  background: var(--gold-grad);
-  transition: transform .1s ease;
-}
-.field button:active { transform: scale(.96); }
 
-.confirm {
+.scan__tel {
   display: inline-block;
+  margin-top: 10px;
   border: 1px solid rgba(var(--gold-lt-rgb), .5);
   border-radius: 999px;
-  padding: 10px 20px;
-  font-size: 14px;
-  color: var(--gold);
+  padding: 9px 18px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: .08em;
+  color: var(--gold-mid);
+  transition: background .2s ease, transform .1s ease;
 }
+.scan__tel:hover { background: rgba(var(--gold-lt-rgb), .12); color: var(--gold-lt); }
+.scan__tel:active { transform: scale(.97); }
 
 /* ============================================================
    Sub-screen headings
@@ -1792,6 +1817,10 @@ img { display: block; max-width: 100%; }
   .upsell__body { padding: 14px 16px; }
 
   .quick__row { grid-template-columns: 1fr; gap: 2px; }
+
+  /* Narrow phones: stack the code above the copy rather than squeezing both. */
+  .scan--sm { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .scan--sm .scan__qr { width: 150px; height: 150px; }
 
   .tabbar__inner { grid-template-columns: 1fr 1fr 76px 1fr 1fr; padding-left: 4px; padding-right: 4px; }
   .tab__label { font-size: 9.5px; letter-spacing: .1em; }

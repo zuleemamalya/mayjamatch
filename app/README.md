@@ -88,6 +88,7 @@ Currently verified to decode as:
 | Venmo | `venmo.com/code?user_id=2634345269428224618` |
 | Zelle | `enroll.zellepay.com/qr-codes?…` (Madonna Campbell) |
 | Instagram | `https://www.instagram.com/mayjaskin/` |
+| Text us | `SMSTO:+14108419918:Hey, new Mayja Skin fan here!` |
 
 The Venmo and Zelle codes are kept at their **native pixel size and aspect
 ratio**. Resizing or squaring them softens the module edges and phones stop
@@ -109,11 +110,23 @@ At the bottom of the **STAFF** screen, under *Display*:
 Both persist per device in `localStorage`. The OS-level "reduce motion" setting
 is honoured independently.
 
+## Lead capture
+
+There is no email form. "Join the Mayja list" and "Save your match" both show a
+QR code that opens the customer's own Messages app with Madonna's number and
+the message already written; sending it puts them in her thread list. The app
+itself stores nothing, so the leads live in her phone, not in this codebase.
+
+Beneath each code is a tap-through `sms:` link for whoever is already holding
+the device. The number, the message and the link all come from four constants
+at the top of `js/app.js` — change them there and re-run
+`tools/build-assets.py` to regenerate the code.
+
+The QR encodes `SMSTO:`, which is what phone cameras and scanner apps agree on
+for "text this number with this message". The tap link uses `sms:…?&body=`,
+the spelling both iOS and Android prefill from.
+
 ## Known limits
 
-- **Email capture is display-only**, matching the v1 spec from the design chat.
-  Addresses are held in memory and are gone on refresh — nothing is stored or
-  sent. Wiring it to a real list is a small change in the `data-join` handler in
-  `js/app.js`.
 - Prices are hard-coded in `js/data.js` and are not shown on match cards, by
   design — results stay about the scent.

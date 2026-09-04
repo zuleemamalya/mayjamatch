@@ -62,15 +62,25 @@ def build():
             flat = flat.quantize(colors=colors, method=Image.MEDIANCUT, dither=Image.NONE)
         flat.save(os.path.join(OUT, name), optimize=True)
 
-    # Instagram QR is generated here rather than fetched from a QR web service,
-    # so the Follow card still scans when the festival wifi doesn't cooperate.
+    # Both of these are generated here rather than fetched from a QR web
+    # service, so they still scan when the festival wifi doesn't cooperate.
+    #
+    # The lead-capture code uses SMSTO:, the ZXing convention — it is the form
+    # phone cameras and scanner apps agree on for "open a text to this number
+    # with this message". A plain sms: URI is read inconsistently, especially
+    # the prefilled body.
     import qrcode
-    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,
-                       box_size=16, border=3)
-    qr.add_data('https://www.instagram.com/mayjaskin/')
-    qr.make(fit=True)
-    qr.make_image(fill_color='#0c0906', back_color='white').convert('RGB').resize(
-        (520, 520), Image.NEAREST).save(os.path.join(OUT, 'qr-instagram.png'), optimize=True)
+    codes = [
+        ('qr-instagram.png', 'https://www.instagram.com/mayjaskin/'),
+        ('qr-sms.png', 'SMSTO:+14108419918:Hey, new Mayja Skin fan here!'),
+    ]
+    for name, payload in codes:
+        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,
+                           box_size=16, border=3)
+        qr.add_data(payload)
+        qr.make(fit=True)
+        qr.make_image(fill_color='#0c0906', back_color='white').convert('RGB').resize(
+            (520, 520), Image.NEAREST).save(os.path.join(OUT, name), optimize=True)
 
     # Body-care upsell photo on the results screen: 120px-wide cover slot.
     balm = load('uploads/Screenshot 2026-09-02 at 10.08.21 PM.png').convert('RGB')
@@ -100,7 +110,8 @@ def verify():
     ok = True
     for name, expect in [('qr-venmo.png', 'venmo.com'),
                          ('qr-zelle.png', 'zellepay.com'),
-                         ('qr-instagram.png', 'instagram.com/mayjaskin')]:
+                         ('qr-instagram.png', 'instagram.com/mayjaskin'),
+                         ('qr-sms.png', 'SMSTO:+14108419918:')]:
         text, _, _ = detector.detectAndDecode(cv2.imread(os.path.join(OUT, name)))
         good = bool(text) and expect in text
         ok = ok and good

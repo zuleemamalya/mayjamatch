@@ -53,6 +53,7 @@ def build():
     # literal runs past the filename, so splice the data URI in at the filename
     # and let the rest of the literal continue untouched.
     img_dir = os.path.join(APP, 'assets', 'img')
+    js = js.replace("var IMG = 'assets/img/';", "var IMG = '';  // inlined by bundle.py")
     for name in sorted(os.listdir(img_dir), key=len, reverse=True):
         if name.startswith('icon-'):
             continue  # home-screen icons, referenced only by the manifest

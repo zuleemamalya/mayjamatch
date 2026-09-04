@@ -20,6 +20,18 @@
   var IMG = 'assets/img/';
   var PREFS_KEY = 'mayja-match.prefs';
 
+  /* Lead capture is a text, not a form. The customer scans and their phone
+   * opens Messages with the number and the message already filled in; sending
+   * it puts them in Madonna's thread list. Nothing is stored by this app.
+   *
+   * The QR encodes SMSTO: (see tools/build-assets.py). The tap-through link
+   * below it is for whoever is already holding the device — `?&body=` is the
+   * spelling both iOS and Android prefill from. */
+  var TEL = '+14108419918';
+  var TEL_DISPLAY = '410-841-9918';
+  var SMS_TEXT = 'Hey, new Mayja Skin fan here!';
+  var SMS_HREF = 'sms:' + TEL + '?&body=' + encodeURIComponent(SMS_TEXT);
+
   /* ---------------------------------------------------------------- state */
 
   var state = {
@@ -30,8 +42,6 @@
     chips: [],
     resultIds: [],
     matchNote: '',
-    email: '',
-    joined: false,
     payOpen: false,
     joinOpen: false
   };
@@ -78,6 +88,20 @@
       html += '<img class="orbs__bottle" src="' + IMG + 'bottle-badge.png" alt="">';
     }
     return html + '</div>';
+  }
+
+  /** The scan-to-text block: QR, what happens when you scan it, tap fallback. */
+  function smsScan(size) {
+    return '' +
+      '<div class="scan scan--' + size + '">' +
+        '<img class="scan__qr" src="' + IMG + 'qr-sms.png"' +
+          ' alt="QR code that opens a text message to Mayja Skin at ' + TEL_DISPLAY + '">' +
+        '<div class="scan__body">' +
+          '<p class="scan__how">Scan it — your phone opens a text to us that already ' +
+            'says <em>“' + esc(SMS_TEXT) + '”</em>. Hit send and you’re on the list.</p>' +
+          '<a class="scan__tel" href="' + SMS_HREF + '">Or tap to text ' + TEL_DISPLAY + '</a>' +
+        '</div>' +
+      '</div>';
   }
 
   function noteTags(words) {
@@ -327,15 +351,8 @@
 
       '<section class="save-card" data-anim>' +
         '<h3>Save your match</h3>' +
-        '<p>Drop your email — we’ll send your top 3 plus festival-only deals.</p>' +
-        (state.joined
-          ? '<div class="confirm">✦ Sent. Smell expensive.</div>'
-          : '<div class="field">' +
-              '<label class="sr-only" for="save-email">Email address</label>' +
-              '<input id="save-email" type="email" inputmode="email" autocomplete="email"' +
-                ' placeholder="your@email.com" value="' + esc(state.email) + '" data-email>' +
-              '<button data-join="1">SEND IT</button>' +
-            '</div>') +
+        '<p>Text us and we’ll send your top 3 plus festival-only deals.</p>' +
+        smsScan('sm') +
       '</section>' +
     '</main>';
   }
@@ -544,14 +561,7 @@
         '</div>' +
         '<h3 id="join-title">Join the Mayja list</h3>' +
         '<p>New drops, festival-only deals, and your match saved for later.</p>' +
-        (state.joined
-          ? '<div class="confirm">✦ You’re on the list. Smell expensive.</div>'
-          : '<div class="field">' +
-              '<label class="sr-only" for="join-email">Email address</label>' +
-              '<input id="join-email" type="email" inputmode="email" autocomplete="email"' +
-                ' placeholder="your@email.com" value="' + esc(state.email) + '" data-email>' +
-              '<button data-join="1">JOIN</button>' +
-            '</div>') +
+        smsScan('lg') +
       '</div>' +
     '</div>';
   }
@@ -775,20 +785,12 @@
 
     if (e.target.closest('[data-quiz-back]')) { set({ quizFam: null }); return; }
     if (e.target.closest('[data-see-match]')) { revealMatches(); return; }
-
-    if (e.target.closest('[data-join]')) {
-      if (state.email.trim()) set({ joined: true });
-      return;
-    }
   });
 
   root.addEventListener('input', function (e) {
-    var el = e.target;
-    if (el.id === 'scent-search') {
-      poke({ query: el.value });
+    if (e.target.id === 'scent-search') {
+      poke({ query: e.target.value });
       renderHits();
-    } else if (el.hasAttribute('data-email')) {
-      poke({ email: el.value });
     }
   });
 
@@ -798,15 +800,6 @@
     prefs[el.getAttribute('data-pref')] = el.checked;
     savePrefs();
     render();
-  });
-
-  // Enter in an email field submits, same as tapping the button.
-  root.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter') return;
-    if (e.target.hasAttribute && e.target.hasAttribute('data-email')) {
-      e.preventDefault();
-      if (state.email.trim()) set({ joined: true });
-    }
   });
 
   document.addEventListener('keydown', function (e) {
