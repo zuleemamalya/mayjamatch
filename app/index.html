@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Mayja Match — Mayja Skin × Afro+ Fest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Find the Mayja Skin scent that smells like you. Name a favourite fragrance or take the 10-second vibe quiz — Mayja Skin at Afro+ Fest, Sept 4–6.">
+<meta name="theme-color" content="#0c0906">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mayja Match">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="preload" as="image" href="assets/img/mayja-logo.png">
+<!-- Checkout QRs are warmed in the background so the PAY sheet is instant with a
+     customer standing there — low priority, so they never delay first paint. -->
+<link rel="prefetch" as="image" href="assets/img/qr-venmo.png">
+<link rel="prefetch" as="image" href="assets/img/qr-zelle.png">
+</head>
+<body>
+<div id="app"></div>
+<noscript>
+  <div style="max-width:640px;margin:60px auto;padding:0 20px;font-family:Georgia,serif;color:#f3e9d2;text-align:center">
+    <h1 style="font-weight:400">Your Mayja Match</h1>
+    <p style="color:#cbbb99">This matcher needs JavaScript switched on. Ask a Mayja Skin team
+    member and they’ll walk you through your top three scents in person.</p>
+    <p style="color:#e6c987">“Wear Mayja Skin. Smell Expensive.”</p>
+  </div>
+</noscript>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
