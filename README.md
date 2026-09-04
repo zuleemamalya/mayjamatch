@@ -1,25 +1,60 @@
-# CODING AGENTS: READ THIS FIRST
+# Mayja Match
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+The fragrance matcher Mayja Skin staff carry at the Afro+ Fest booth. Ask a
+customer what they already wear, or run the 10-second vibe quiz, and hand back a
+ranked top three with a layering suggestion — then take payment without leaving
+the screen.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+**The app lives in [`app/`](app/) — see [`app/README.md`](app/README.md) for how
+it works and how to change the catalogue.**
 
-## What you should do — IMPORTANT
+## What it does
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+- **"I have a favorite"** — type a designer fragrance and get the three Mayja
+  scents closest to it by note. 113 fragrances mapped, 62 for her, 51 for him.
+- **10-second quiz** — pick a scent family, tap up to two moods, get a top three.
+- **Scent families** — browse the whole line by family; tap any scent to see it
+  as a match card.
+- **Staff cheat sheet** — the 10-second lookup table, full family sheets, the
+  selling formula and memory tricks. Not customer-facing.
+- **Price list** — doubles as the till: tap a line to ring it up, running total
+  pinned under the header.
+- **Fast checkout** — Venmo and Zelle codes that open the apps, plus Apple Pay
+  and tap-to-pay details.
+- **Lead capture** — a QR that opens the customer's Messages app with a text to
+  Madonna already written.
 
-**Read `project/Your Mayja Match.dc.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+## Running it
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+Static site, no build step, no dependencies:
 
-## About the design files
+```
+python3 -m http.server -d app 8000     # http://localhost:8000
+```
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+It makes **zero external requests** once loaded — fonts, imagery and every QR
+code are served from the repo, so it keeps working when festival wifi doesn't.
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+## Deploying
 
-## Bundle contents
+`vercel.json` serves `app/` as the site root, so Vercel needs no configuration
+beyond importing the repo. Any static host works the same way; just point it at
+`app/`.
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `Major Match Dashboard Platform` project files (HTML prototypes, assets, components)
+## Repo layout
+
+```
+app/                 the application (see app/README.md)
+app/tools/           asset pipeline — image cutouts, QR generation and decode
+                     checks, font subsetting, single-file bundler
+project/             the original Claude Design handoff: prototype and source
+                     imagery, kept so the asset pipeline can be re-run
+chats/               the design conversation the app was built from
+vercel.json          static hosting config
+```
+
+## Credits
+
+Mayja Skin — Madonna Campbell, CEO. Built from a Claude Design prototype.
+
+> "Wear Mayja Skin. Smell Expensive."
