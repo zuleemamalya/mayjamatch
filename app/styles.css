@@ -639,9 +639,13 @@ img { display: block; max-width: 100%; }
 }
 
 /* Overlapping colour bubbles with the bottle badge sitting in the overlap */
+/* The bottle stands taller than the colour bubbles and breaks out of them top
+   and bottom. The container is sized to the bottle, not the bubbles, so the
+   overhang is real space and never collides with the label beneath. */
 .orbs {
   position: relative;
   display: flex;
+  align-items: center;
 }
 .orbs--center {
   justify-content: center;
@@ -672,11 +676,18 @@ img { display: block; max-width: 100%; }
   top: 50%;
   transform: translate(-50%, -50%);
   width: auto;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5));
+  z-index: 2;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .65));
   pointer-events: none;
 }
-.orbs--sm .orbs__bottle { height: 30px; }
-.orbs--md .orbs__bottle { height: 38px; }
+
+/* Bubbles 34px, bottle 62px — it clears them by 14px at each end. */
+.orbs--sm { min-height: 62px; }
+.orbs--sm .orbs__bottle { height: 62px; }
+
+/* Bubbles 44px, bottle 80px. */
+.orbs--md { min-height: 80px; }
+.orbs--md .orbs__bottle { height: 80px; }
 
 /* ============================================================
    Join + Follow row

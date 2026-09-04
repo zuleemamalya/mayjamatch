@@ -103,6 +103,20 @@ booth opens.
 The Instagram QR is generated locally rather than pulled from a QR web service,
 so the Follow card scans without internet.
 
+## The bottle badge
+
+The bottle standing in the overlap of the colour bubbles is cut out with
+`rembg` (u2net segmentation) rather than colour-keyed — it is gold product on
+warm backgrounds, which no chroma key separates cleanly. It renders taller than
+the bubbles and overhangs them at both ends; `.orbs--sm` / `.orbs--md` in
+`styles.css` size the container to the bottle, not the bubbles, so the overhang
+is real space and never collides with the label beneath.
+
+To swap in a different product shot, drop it at `project/uploads/bottle-hero.png`
+and re-run `tools/build-assets.py`. With no such file the build cuts out
+`project/assets/bottle-badge.png` from the original bundle instead. Needs
+`pip install rembg onnxruntime`.
+
 ## Motion
 
 Scroll fade/zoom animations are always on. The only thing that suppresses them

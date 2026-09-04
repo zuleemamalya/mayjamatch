@@ -39,14 +39,49 @@ def save(im, name, colors=None):
     return path
 
 
+# Drop a product shot here and the build cuts it out and uses it as the badge
+# that sits in the overlap of the colour bubbles. Falls back to the crop from
+# the original handoff bundle when the file is absent.
+BOTTLE_SRC = 'uploads/bottle-hero.png'
+BOTTLE_FALLBACK = 'assets/bottle-badge.png'
+
+
+def build_bottle():
+    """The bottle standing in the Venn overlap. Rendered up to 80px tall, so
+    340px covers it at 4x on a retina tablet."""
+    src = os.path.join(SRC, BOTTLE_SRC)
+    if not os.path.exists(src):
+        src = os.path.join(SRC, BOTTLE_FALLBACK)
+        print(f'  (no {BOTTLE_SRC} — cutting out {BOTTLE_FALLBACK} instead)')
+
+    try:
+        from rembg import remove, new_session
+    except ImportError:
+        sys.exit('pip install rembg onnxruntime to cut out the bottle')
+
+    # The bottle is gold on a gold background, so a colour key cannot separate
+    # them — this needs real segmentation.
+    cut = remove(Image.open(src).convert('RGBA'),
+                 session=new_session('u2net'),
+                 alpha_matting=True,
+                 alpha_matting_foreground_threshold=240,
+                 alpha_matting_background_threshold=15,
+                 alpha_matting_erode_size=8)
+
+    bbox = cut.getchannel('A').getbbox()
+    if bbox:
+        cut = cut.crop(bbox)
+    save(fit_h(cut, 340), 'bottle-badge.png')
+    print(f'  bottle cut out -> {cut.size[0]}x{cut.size[1]}')
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
 
     # Logo: 54px tall in the header (44px on phones), so 170px covers 3x.
     save(fit_h(load('assets/mayja-logo-hd.png'), 170), 'mayja-logo.png', colors=128)
 
-    # Bottle badge sitting in the overlap of the colour bubbles: 30–38px.
-    save(fit_h(load('assets/bottle-badge.png'), 170), 'bottle-badge.png', colors=128)
+    build_bottle()
 
     # CEO cutout next to "Join the Mayja list": 44–46px.
     save(fit_h(load('assets/ceo.png'), 200), 'ceo.png', colors=192)
