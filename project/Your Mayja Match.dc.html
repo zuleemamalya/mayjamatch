@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@500;600&family=Julius+Sans+One&display=swap" rel="stylesheet">
+<script src="./image-slot.js"></script>
+<style>
+  html { background:#0c0906; }
+  body { margin:0; background:#0c0906; color:#f3e9d2; -webkit-font-smoothing:antialiased; }
+  a, a:visited { color:#e6c987; text-decoration:none; }
+  a:hover { color:#f7e3ae; }
+  input { outline:none; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(26px) scale(.98); } to { opacity:1; transform:none; } }
+  @keyframes floaty { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+  @keyframes shimmer { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+  @keyframes glowPulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+</style>
+</helmet>
+<div style="font-family:Jost,sans-serif; min-height:100vh; background:radial-gradient(140% 60% at 50% -10%, #241708 0%, #0c0906 55%); color:#f3e9d2; padding-bottom:118px">
+  <div style="max-width:860px; margin:0 auto; padding:0 18px">
+
+    <header style="position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding:12px 2px 10px; background:rgba(12,9,6,.82); backdrop-filter:blur(14px); border-bottom:1px solid rgba(216,178,92,.18)">
+      <div style="display:flex; align-items:center; gap:12px; cursor:pointer" onClick="{{ goHome }}">
+        <img src="assets/mayja-logo-hd.png" alt="Mayja Skin" style="height:54px; width:auto; display:block">
+        <sc-if value="{{ festGlow }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:10.5px; font-weight:600; letter-spacing:.26em; color:#b18cff; text-shadow:0 0 14px rgba(138,92,240,.8); border:1px solid rgba(138,92,240,.45); border-radius:999px; padding:5px 10px">× AFRO+ FEST</div>
+        </sc-if>
+        <sc-if value="{{ noFestGlow }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:10.5px; font-weight:600; letter-spacing:.26em; color:#a08b63; border:1px solid rgba(216,178,92,.35); border-radius:999px; padding:5px 10px">× AFRO+ FEST</div>
+        </sc-if>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px; padding:4px; border:1px solid rgba(216,178,92,.35); border-radius:999px; background:#120d07">
+        <button onClick="{{ setHer }}" style="border:none; cursor:pointer; padding:8px 18px; border-radius:999px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.06em; background:{{ herBg }}; color:{{ herFg }}" style-active="transform:scale(.95)">HER</button>
+        <button onClick="{{ setHim }}" style="border:none; cursor:pointer; padding:8px 18px; border-radius:999px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.06em; background:{{ himBg }}; color:{{ himFg }}" style-active="transform:scale(.95)">HIM</button>
+      </div>
+    </header>
+
+    <sc-if value="{{ sHome }}" hint-placeholder-val="{{ true }}">
+      <main style="animation:fadeUp .5s ease both">
+        <section style="text-align:center; padding:22px 6px 18px; position:relative">
+          <sc-if value="{{ festGlow }}" hint-placeholder-val="{{ true }}">
+            <div style="position:absolute; inset:-20px 10% auto; height:140px; background:radial-gradient(50% 100% at 30% 0%, rgba(138,92,240,.22), transparent 70%), radial-gradient(50% 100% at 75% 10%, rgba(62,201,240,.14), transparent 70%); pointer-events:none; animation:glowPulse 5s ease-in-out infinite"></div>
+          </sc-if>
+          <div style="position:relative; font-size:10.5px; font-weight:600; letter-spacing:.38em; color:#a08b63; margin-bottom:10px">SEPT 4–6 · AFRO+ FEST</div>
+          <div style="position:relative; display:flex; align-items:baseline; justify-content:center; gap:12px; flex-wrap:wrap">
+            <h1 style="margin:0; font-family:'Cormorant Garamond',serif; font-weight:600; font-style:italic; font-size:clamp(22px,4.4vw,30px); line-height:1; color:#f3e9d2">Your</h1>
+            <div style="font-family:'Julius Sans One',sans-serif; font-size:clamp(30px,7.4vw,48px); line-height:1; letter-spacing:.1em; background:linear-gradient(100deg,#f7e3ae 20%,#c99b3f 50%,#f7e3ae 80%); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmer 5s linear infinite">MAYJA</div>
+            <div style="font-family:'Julius Sans One',sans-serif; font-size:clamp(13px,2.6vw,18px); letter-spacing:.42em; color:#f3e9d2">MATCH</div>
+          </div>
+          <p style="position:relative; margin:12px auto 0; max-width:400px; font-size:15px; font-style:italic; color:#cbbb99; line-height:1.45; font-family:'Cormorant Garamond',serif">Find the scent that smells like <em style="color:#e6c987">you</em> — shopping for {{ genderWord }} right now.</p>
+        </section>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px">
+          <div data-anim="1" onClick="{{ goSearch }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px 18px; background:linear-gradient(155deg,#1c130a,#100b06); position:relative; overflow:hidden" style-hover="border-color:rgba(230,201,135,.7); transform:translateY(-3px)" style-active="transform:scale(.98)">
+            <div style="position:absolute; top:-40px; right:-40px; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle,rgba(216,178,92,.18),transparent 70%)"></div>
+            <div style="font-size:10px; font-weight:600; letter-spacing:.28em; color:#a08b63">OPTION 1</div>
+            <h2 style="margin:6px 0 4px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f7e3ae">“I have a favorite.”</h2>
+            <p style="margin:0; font-size:13px; font-style:italic; color:#cbbb99; line-height:1.4; font-family:'Cormorant Garamond',serif">We’ll match its notes to your top 3 Mayja scents.</p>
+            <div style="margin-top:10px; display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; letter-spacing:.08em; color:#e6c987">NAME IT <span style="font-size:15px">→</span></div>
+          </div>
+          <div data-anim="1" onClick="{{ goQuiz }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px 18px; background:linear-gradient(155deg,#17101f,#100b06); position:relative; overflow:hidden" style-hover="border-color:rgba(177,140,255,.7); transform:translateY(-3px)" style-active="transform:scale(.98)">
+            <div style="position:absolute; top:-40px; right:-40px; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle,rgba(138,92,240,.22),transparent 70%)"></div>
+            <div style="font-size:10px; font-weight:600; letter-spacing:.28em; color:#a08b63">OPTION 2</div>
+            <h2 style="margin:6px 0 4px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f7e3ae">“Surprise me.”</h2>
+            <p style="margin:0; font-size:13px; font-style:italic; color:#cbbb99; line-height:1.4; font-family:'Cormorant Garamond',serif">Two quick taps and your top 3 appear.</p>
+            <div style="margin-top:10px; display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; letter-spacing:.08em; color:#c9aef5">10-SEC QUIZ <span style="font-size:15px">→</span></div>
+          </div>
+        </section>
+
+        <section data-anim="1" style="margin-top:22px">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+            <h3 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f3e9d2">Explore {{ genderPoss }} scent families</h3>
+            <button onClick="{{ goFams }}" style="border:none; background:none; cursor:pointer; color:#e6c987; font-family:Jost,sans-serif; font-size:13px; font-weight:600; letter-spacing:.08em">SEE ALL →</button>
+          </div>
+          <div style="display:flex; gap:12px; overflow-x:auto; padding:16px 2px 8px; scrollbar-width:none">
+            <sc-for list="{{ famStrip }}" as="fm" hint-placeholder-count="5">
+              <div onClick="{{ fm.open }}" style="cursor:pointer; flex:0 0 auto; width:132px; border:1px solid rgba(216,178,92,.22); border-radius:16px; padding:16px 12px; background:#120d07; text-align:center" style-hover="border-color:rgba(230,201,135,.6)" style-active="transform:scale(.97)">
+                <div style="position:relative; display:flex; justify-content:center; margin-bottom:10px">
+                  <div style="width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 32% 30%, {{ fm.c0 }}, {{ fm.c1 }}); box-shadow:0 4px 14px {{ fm.c0 }}55"></div>
+                  <div style="width:34px; height:34px; border-radius:50%; margin-left:-10px; background:radial-gradient(circle at 32% 30%, {{ fm.c1 }}, {{ fm.c2 }}); opacity:.9"></div>
+                  <img src="assets/bottle-badge.png" alt="" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); height:30px; width:auto; filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))">
+                </div>
+                <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:15px; color:#f3e9d2">{{ fm.label }}</div>
+                <div style="margin-top:4px; font-size:11px; color:#a08b63">{{ fm.count }} scents</div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section data-anim="1" style="margin-top:20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px">
+          <div onClick="{{ openJoin }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.28); border-radius:18px; padding:16px; background:linear-gradient(155deg,#15100a,#0e0a06); display:flex; align-items:center; gap:12px" style-hover="border-color:rgba(230,201,135,.6)" style-active="transform:scale(.98)">
+            <img src="assets/ceo.png" alt="Madonna Campbell — CEO" style="width:46px; height:46px; object-fit:contain; flex:0 0 auto">
+            <div style="flex:1; min-width:0">
+              <div style="font-size:9.5px; font-weight:600; letter-spacing:.2em; color:#a08b63">FROM MADONNA, CEO</div>
+              <h3 style="margin:2px 0 0; font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:700; color:#f7e3ae">Join the Mayja list</h3>
+            </div>
+            <span style="flex:0 0 auto; border:1px solid rgba(230,201,135,.5); border-radius:999px; padding:6px 14px; font-family:Jost,sans-serif; font-weight:600; font-size:11.5px; letter-spacing:.1em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f)">JOIN</span>
+          </div>
+          <a href="https://www.instagram.com/mayjaskin/" target="_blank" style="border:1px solid rgba(216,178,92,.28); border-radius:18px; padding:16px; background:linear-gradient(155deg,#17101f,#0e0a06); display:flex; align-items:center; gap:12px" style-hover="border-color:rgba(177,140,255,.6)" style-active="transform:scale(.98)">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;qzone=1&amp;data=https%3A%2F%2Fwww.instagram.com%2Fmayjaskin%2F" alt="Scan to follow @mayjaskin" style="width:46px; height:46px; border-radius:8px; background:#fdf6e4; flex:0 0 auto">
+            <div style="flex:1; min-width:0">
+              <div style="font-size:9.5px; font-weight:600; letter-spacing:.2em; color:#b18cff">FOLLOW THE BRAND</div>
+              <h3 style="margin:2px 0 0; font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:700; color:#f3e9d2">@mayjaskin</h3>
+            </div>
+            <span style="flex:0 0 auto; font-size:18px; color:#c9aef5">→</span>
+          </a>
+        </section>
+        <div style="text-align:center; padding:22px 0 6px; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:#a08b63">“Wear Mayja Skin. Smell Expensive.”</div>
+
+        <sc-if value="{{ joinOpen }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ closeJoin }}" style="position:fixed; inset:0; z-index:80; background:rgba(6,4,2,.7); backdrop-filter:blur(8px); display:grid; place-items:center; padding:20px; animation:fadeUp .3s ease both">
+            <div onClick="{{ stop }}" style="width:min(420px,100%); box-sizing:border-box; background:linear-gradient(165deg,#1c130a,#0e0a06); border:1px solid rgba(230,201,135,.45); border-radius:22px; padding:26px 24px">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+                <img src="assets/ceo.png" alt="Madonna Campbell" style="width:44px; height:44px; object-fit:contain">
+                <button onClick="{{ closeJoin }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.4); background:none; color:#e6c987; border-radius:50%; width:32px; height:32px; font-size:14px; font-family:Jost,sans-serif" style-active="transform:scale(.92)">✕</button>
+              </div>
+              <h3 style="margin:14px 0 4px; font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700; color:#f7e3ae">Join the Mayja list</h3>
+              <p style="margin:0 0 16px; font-size:14px; font-style:italic; color:#cbbb99; font-family:'Cormorant Garamond',serif">New drops, festival-only deals, and your match saved for later.</p>
+              <sc-if value="{{ notJoined }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex; gap:8px; flex-wrap:wrap">
+                  <input value="{{ email }}" onChange="{{ onEmail }}" placeholder="your@email.com" style="flex:1; min-width:170px; border:1px solid rgba(216,178,92,.4); border-radius:999px; background:#0c0906; color:#f3e9d2; padding:11px 18px; font-family:Jost,sans-serif; font-size:15px">
+                  <button onClick="{{ join }}" style="border:none; cursor:pointer; border-radius:999px; padding:11px 22px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.06em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f)" style-active="transform:scale(.96)">JOIN</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ joined }}" hint-placeholder-val="{{ false }}">
+                <div style="display:inline-block; border:1px solid rgba(230,201,135,.5); border-radius:999px; padding:10px 20px; font-size:14px; color:#e6c987">✦ You’re on the list. Smell expensive.</div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sSearch }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <button onClick="{{ goHome }}" style="border:none; background:none; cursor:pointer; color:#a08b63; font-family:Jost,sans-serif; font-size:13px; font-weight:600; letter-spacing:.1em; padding:0">← BACK</button>
+        <h2 style="margin:16px 0 6px; font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:900; color:#f3e9d2">What does {{ genderPr }} usually wear?</h2>
+        <p style="margin:0 0 20px; font-size:15px; font-weight:300; color:#cbbb99">Start typing a designer fragrance — we’ll match its notes.</p>
+        <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="{{ searchHint }}" style="width:100%; box-sizing:border-box; border:1px solid rgba(216,178,92,.45); border-radius:16px; background:#120d07; color:#f3e9d2; padding:17px 20px; font-family:Jost,sans-serif; font-size:18px">
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px">
+          <sc-for list="{{ dupeHits }}" as="d" hint-placeholder-count="4">
+            <div onClick="{{ d.pick }}" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid rgba(216,178,92,.24); border-radius:16px; padding:16px 20px; background:#120d07" style-hover="border-color:rgba(230,201,135,.65); background:#17110a" style-active="transform:scale(.985)">
+              <div>
+                <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:18px; color:#f3e9d2">{{ d.n }}</div>
+                <div style="font-size:13px; color:#a08b63">{{ d.b }}</div>
+              </div>
+              <div style="font-size:13px; font-weight:600; letter-spacing:.08em; color:#e6c987; white-space:nowrap">MATCH →</div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ noHits }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:20px; text-align:center; border:1px dashed rgba(216,178,92,.35); border-radius:18px; padding:28px 20px">
+            <div style="font-family:'Cormorant Garamond',serif; font-size:19px; color:#f3e9d2">No direct match — no problem.</div>
+            <p style="margin:8px 0 16px; font-size:14px; color:#a08b63">Take the 10-second vibe quiz instead.</p>
+            <button onClick="{{ goQuiz }}" style="border:none; cursor:pointer; border-radius:999px; padding:13px 26px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.08em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f)" style-active="transform:scale(.96)">TAKE THE QUIZ</button>
+          </div>
+        </sc-if>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sQuiz }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <button onClick="{{ goHome }}" style="border:none; background:none; cursor:pointer; color:#a08b63; font-family:Jost,sans-serif; font-size:13px; font-weight:600; letter-spacing:.1em; padding:0">← BACK</button>
+        <sc-if value="{{ quizStep1 }}" hint-placeholder-val="{{ true }}">
+          <h2 style="margin:16px 0 6px; font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:900; color:#f3e9d2">Pick {{ genderPoss }} vibe.</h2>
+          <p style="margin:0 0 20px; font-size:15px; font-weight:300; color:#cbbb99">“Do you like sweet, fruity, floral, warm, or fresh?”</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px">
+            <sc-for list="{{ quizFams }}" as="qf" hint-placeholder-count="6">
+              <div onClick="{{ qf.pick }}" data-anim="1" style="cursor:pointer; border:1px solid rgba(216,178,92,.26); border-radius:18px; padding:20px; background:#120d07; position:relative; overflow:hidden" style-hover="border-color:rgba(230,201,135,.7); transform:translateY(-2px)" style-active="transform:scale(.97)">
+                <div style="position:absolute; inset:0; background:radial-gradient(90% 120% at 100% 0%, {{ qf.c0 }}26, transparent 60%); pointer-events:none"></div>
+                <div style="position:relative; display:flex; margin-bottom:12px">
+                  <div style="width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 30% 28%, {{ qf.c0 }}, {{ qf.c1 }}); box-shadow:0 6px 18px {{ qf.c0 }}66; animation:floaty 4s ease-in-out infinite"></div>
+                  <div style="width:44px; height:44px; border-radius:50%; margin-left:-14px; background:radial-gradient(circle at 30% 28%, {{ qf.c1 }}, {{ qf.c2 }}); animation:floaty 4s ease-in-out .6s infinite"></div>
+                  <div style="width:44px; height:44px; border-radius:50%; margin-left:-14px; background:radial-gradient(circle at 30% 28%, {{ qf.c2 }}, {{ qf.c0 }}); opacity:.85; animation:floaty 4s ease-in-out 1.2s infinite"></div>
+                  <img src="assets/bottle-badge.png" alt="" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); height:38px; width:auto; filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))">
+                </div>
+                <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:21px; color:#f3e9d2">{{ qf.label }}</div>
+                <div style="margin-top:4px; font-size:13px; letter-spacing:.04em; color:#a08b63">{{ qf.traits }}</div>
+                <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px">
+                  <sc-for list="{{ qf.orbs }}" as="w" hint-placeholder-count="3">
+                    <span style="font-size:11.5px; border:1px solid rgba(216,178,92,.28); border-radius:999px; padding:4px 10px; color:#cbbb99">{{ w }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ quizStep2 }}" hint-placeholder-val="{{ false }}">
+          <h2 style="margin:16px 0 6px; font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:900; color:#f3e9d2">And the mood?</h2>
+          <p style="margin:0 0 20px; font-size:15px; font-weight:300; color:#cbbb99">Tap up to two. {{ pickedFamLabel }} is locked in.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px">
+            <sc-for list="{{ quizChips }}" as="ch" hint-placeholder-count="6">
+              <button onClick="{{ ch.tap }}" style="cursor:pointer; border:1px solid {{ ch.bd }}; background:{{ ch.bg }}; color:{{ ch.fg }}; border-radius:999px; padding:13px 22px; font-family:Jost,sans-serif; font-weight:500; font-size:16px" style-active="transform:scale(.95)">{{ ch.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:12px; margin-top:28px">
+            <button onClick="{{ backToStep1 }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.4); background:none; color:#e6c987; border-radius:999px; padding:15px 24px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.08em" style-active="transform:scale(.96)">← VIBE</button>
+            <button onClick="{{ seeMatch }}" style="flex:1; cursor:pointer; border:none; border-radius:999px; padding:15px 24px; font-family:Jost,sans-serif; font-weight:600; font-size:15px; letter-spacing:.1em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f); box-shadow:0 8px 26px rgba(201,155,63,.35)" style-active="transform:scale(.97)">REVEAL MY TOP 3 ✦</button>
+          </div>
+        </sc-if>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sResults }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <button onClick="{{ goHome }}" style="border:none; background:none; cursor:pointer; color:#a08b63; font-family:Jost,sans-serif; font-size:13px; font-weight:600; letter-spacing:.1em; padding:0">← START OVER</button>
+        <div style="text-align:center; margin:18px 0 24px">
+          <div style="font-size:12px; font-weight:600; letter-spacing:.36em; color:#a08b63">{{ matchNote }}</div>
+          <h2 style="margin:8px 0 0; font-family:'Cormorant Garamond',serif; font-size:clamp(32px,7vw,44px); font-weight:900; color:#f3e9d2">{{ genderPoss2 }} Top 3</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px">
+          <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+            <article data-anim="1" style="border:1px solid rgba(216,178,92,.3); border-radius:24px; overflow:hidden; background:linear-gradient(160deg, {{ r.c1 }}2e 0%, #120d07 45%), radial-gradient(110% 90% at 88% -10%, {{ r.c0 }}55, transparent 55%), radial-gradient(80% 90% at -10% 110%, {{ r.c2 }}33, transparent 60%), #120d07">
+              <div style="padding:24px 24px 22px; position:relative">
+                <div style="position:absolute; top:18px; right:20px; width:44px; height:44px; border-radius:50%; border:1px solid rgba(230,201,135,.5); display:grid; place-items:center; font-family:'Cormorant Garamond',serif; font-weight:900; font-size:19px; color:#f0d48a; background:rgba(12,9,6,.5)">{{ r.rank }}</div>
+                <div style="font-size:11px; font-weight:600; letter-spacing:.3em; color:#e6c987">{{ r.famLabel }}</div>
+                <h3 style="margin:8px 0 4px; font-family:'Cormorant Garamond',serif; font-size:clamp(28px,6vw,36px); font-weight:900; color:#fdf6e4; padding-right:56px">{{ r.name }}</h3>
+                <div style="font-size:13.5px; letter-spacing:.06em; color:#cbbb99">{{ r.notes }}</div>
+                <p style="margin:14px 0 0; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px; line-height:1.45; color:#f3e9d2">{{ r.mem }}</p>
+                <sc-if value="{{ r.hasLine }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:12px; display:inline-block; border-left:2px solid #c99b3f; padding:2px 0 2px 12px; font-size:14px; color:#e6c987">“{{ r.line }}”</div>
+                </sc-if>
+                <div style="margin-top:16px; display:flex; align-items:center; gap:10px; border-top:1px solid rgba(216,178,92,.2); padding-top:14px; flex-wrap:wrap">
+                  <span style="font-size:11px; font-weight:600; letter-spacing:.22em; color:#a08b63">MAKE IT LAST</span>
+                  <span style="font-size:13.5px; color:#cbbb99">Layer with {{ r.layer }}</span>
+                </div>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+
+        <section data-anim="1" style="margin-top:18px; border:1px solid rgba(216,178,92,.28); border-radius:22px; overflow:hidden; display:grid; grid-template-columns:120px 1fr; background:linear-gradient(155deg,#15100a,#0e0a06)">
+          <img src="uploads/Screenshot 2026-09-02 at 10.08.21 PM.png" alt="Mayja body balms" style="width:120px; height:100%; object-fit:cover; display:block">
+          <div style="padding:18px 20px">
+            <div style="font-size:11px; font-weight:600; letter-spacing:.28em; color:#e6c987">SEAL IT IN</div>
+            <h3 style="margin:6px 0 6px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f3e9d2">Body butters &amp; balms lock scent into skin.</h3>
+            <p style="margin:0; font-size:13.5px; font-weight:300; color:#cbbb99; line-height:1.5">Fragrance clings to moisturized skin up to 3× longer. Ask us to pair {{ genderPoss3 }} match with a Lux Body Butter or Claribel Balm.</p>
+          </div>
+        </section>
+
+        <div style="display:flex; gap:12px; margin-top:22px">
+          <button onClick="{{ goQuiz }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.4); background:none; color:#e6c987; border-radius:999px; padding:15px 22px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.08em" style-active="transform:scale(.96)">TRY AGAIN</button>
+          <button onClick="{{ openPay }}" style="flex:1; cursor:pointer; border:none; border-radius:999px; padding:15px 22px; font-family:Jost,sans-serif; font-weight:600; font-size:15px; letter-spacing:.12em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f); box-shadow:0 8px 26px rgba(201,155,63,.35)" style-active="transform:scale(.97)">CHECK OUT ✦</button>
+        </div>
+
+        <section data-anim="1" style="margin-top:22px; border:1px solid rgba(216,178,92,.24); border-radius:20px; padding:20px 22px; background:#120d07">
+          <h3 style="margin:0 0 4px; font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:700; color:#f7e3ae">Save your match</h3>
+          <p style="margin:0 0 12px; font-size:13.5px; font-weight:300; color:#cbbb99">Drop your email — we’ll send your top 3 plus festival-only deals.</p>
+          <sc-if value="{{ notJoined }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <input value="{{ email }}" onChange="{{ onEmail }}" placeholder="your@email.com" style="flex:1; min-width:170px; border:1px solid rgba(216,178,92,.4); border-radius:999px; background:#0c0906; color:#f3e9d2; padding:11px 18px; font-family:Jost,sans-serif; font-size:15px">
+              <button onClick="{{ join }}" style="border:none; cursor:pointer; border-radius:999px; padding:11px 22px; font-family:Jost,sans-serif; font-weight:600; font-size:14px; letter-spacing:.06em; color:#1a1206; background:linear-gradient(120deg,#f0d48a,#c99b3f)" style-active="transform:scale(.96)">SEND IT</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ joined }}" hint-placeholder-val="{{ false }}">
+            <div style="display:inline-block; border:1px solid rgba(230,201,135,.5); border-radius:999px; padding:10px 20px; font-size:14px; color:#e6c987">✦ Sent. Smell expensive.</div>
+          </sc-if>
+        </section>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sFams }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <h2 style="margin:0 0 4px; font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:900; color:#f3e9d2">Scent families — {{ genderWord }}</h2>
+        <p style="margin:0 0 22px; font-size:15px; font-weight:300; color:#cbbb99">Tap any scent to see it as a match card.</p>
+        <div style="display:flex; flex-direction:column; gap:16px">
+          <sc-for list="{{ famList }}" as="F" hint-placeholder-count="5">
+            <section data-anim="1" style="border:1px solid rgba(216,178,92,.26); border-radius:22px; padding:22px; background:linear-gradient(150deg, {{ F.c1 }}1f 0%, #120d07 50%), #120d07; position:relative; overflow:hidden">
+              <div style="position:absolute; top:-30px; right:-20px; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle, {{ F.c0 }}2b, transparent 70%); pointer-events:none"></div>
+              <div style="display:flex; align-items:center; gap:14px">
+                <div style="display:flex">
+                  <div style="width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 30% 28%, {{ F.c0 }}, {{ F.c1 }}); box-shadow:0 6px 18px {{ F.c0 }}59; animation:floaty 5s ease-in-out infinite"></div>
+                  <div style="width:46px; height:46px; border-radius:50%; margin-left:-15px; background:radial-gradient(circle at 30% 28%, {{ F.c1 }}, {{ F.c2 }}); animation:floaty 5s ease-in-out .7s infinite"></div>
+                  <div style="width:46px; height:46px; border-radius:50%; margin-left:-15px; background:radial-gradient(circle at 30% 28%, {{ F.c2 }}, {{ F.c0 }}); opacity:.85; animation:floaty 5s ease-in-out 1.4s infinite"></div>
+                </div>
+                <div>
+                  <h3 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:900; color:#f3e9d2">{{ F.label }}</h3>
+                  <div style="font-size:12.5px; letter-spacing:.08em; color:#a08b63">{{ F.traits }}</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px">
+                <sc-for list="{{ F.orbs }}" as="w" hint-placeholder-count="3">
+                  <span style="font-size:12px; border:1px solid rgba(216,178,92,.3); border-radius:999px; padding:4px 11px; color:#cbbb99; background:rgba(12,9,6,.4)">{{ w }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px">
+                <sc-for list="{{ F.scents }}" as="s" hint-placeholder-count="4">
+                  <button onClick="{{ s.pick }}" style="cursor:pointer; border:1px solid rgba(230,201,135,.4); background:rgba(12,9,6,.55); color:#f0d48a; border-radius:999px; padding:10px 16px; font-family:'Cormorant Garamond',serif; font-weight:600; font-size:15px" style-hover="background:rgba(230,201,135,.14)" style-active="transform:scale(.95)">{{ s.n }}</button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sCheat }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+          <h2 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:900; color:#f3e9d2">Staff Cheat Sheet</h2>
+          <div style="font-size:11px; font-weight:600; letter-spacing:.26em; color:#b18cff">STAFF ONLY</div>
+        </div>
+        <p style="margin:6px 0 20px; font-size:15px; font-weight:300; color:#cbbb99">Don’t just list notes — ask: <em style="color:#e6c987">“Do you like sweet, fruity, floral, warm, or fresh?”</em> Then go straight to the family.</p>
+        <div style="display:flex; flex-direction:column; gap:14px">
+          <sc-for list="{{ cheatFams }}" as="cf" hint-placeholder-count="5">
+            <section style="border:1px solid rgba(216,178,92,.24); border-radius:18px; overflow:hidden; background:#120d07">
+              <div style="padding:14px 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:linear-gradient(120deg, {{ cf.c0 }}24, transparent 65%); border-bottom:1px solid rgba(216,178,92,.18)">
+                <div style="width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 30% 28%, {{ cf.c0 }}, {{ cf.c1 }})"></div>
+                <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:18px; color:#f3e9d2">{{ cf.label }}</div>
+                <div style="font-size:11.5px; color:#a08b63; letter-spacing:.06em">{{ cf.traits }}</div>
+              </div>
+              <div style="display:flex; flex-direction:column">
+                <sc-for list="{{ cf.scents }}" as="s" hint-placeholder-count="3">
+                  <div style="padding:13px 18px; border-bottom:1px solid rgba(216,178,92,.1)">
+                    <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap">
+                      <span style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:16.5px; color:#f0d48a">{{ s.name }}</span>
+                      <span style="font-size:12.5px; color:#a08b63">{{ s.notes }}</span>
+                    </div>
+                    <div style="margin-top:3px; font-size:13.5px; color:#cbbb99"><em>{{ s.mem }}</em></div>
+                    <sc-if value="{{ s.hasLine }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top:4px; font-size:13px; color:#e6c987">Say it: “{{ s.line }}”</div>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </div>
+        <section style="margin-top:22px; border:1px solid rgba(177,140,255,.35); border-radius:18px; padding:20px; background:linear-gradient(150deg,#17101f,#120d07)">
+          <h3 style="margin:0 0 12px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#c9aef5">10-Second Customer Match</h3>
+          <div style="display:flex; flex-direction:column; gap:10px">
+            <sc-for list="{{ quickRows }}" as="q" hint-placeholder-count="6">
+              <div style="display:grid; grid-template-columns:140px 1fr; gap:10px; align-items:baseline">
+                <div style="font-size:13px; font-weight:600; letter-spacing:.1em; color:#f0d48a">“{{ q.want }}”</div>
+                <div style="font-size:14px; color:#cbbb99">→ {{ q.names }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <sc-if value="{{ isHer }}" hint-placeholder-val="{{ true }}">
+          <section style="margin-top:16px; border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:20px; background:#120d07">
+            <h3 style="margin:0 0 12px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f7e3ae">The Mayja Selling Formula</h3>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <sc-for list="{{ formula }}" as="st" hint-placeholder-count="4">
+                <div style="display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start">
+                  <div style="width:30px; height:30px; border-radius:50%; border:1px solid rgba(230,201,135,.5); display:grid; place-items:center; font-family:'Cormorant Garamond',serif; font-weight:900; font-size:14px; color:#f0d48a">{{ st.n }}</div>
+                  <div>
+                    <div style="font-weight:600; letter-spacing:.12em; font-size:13px; color:#f0d48a">{{ st.t }}</div>
+                    <div style="margin-top:2px; font-size:14px; color:#cbbb99; line-height:1.5">{{ st.d }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:16px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:16px; color:#e6c987">✦ “Wear Mayja Skin. Smell Expensive.” ✦</div>
+          </section>
+        </sc-if>
+        <sc-if value="{{ isHim }}" hint-placeholder-val="{{ false }}">
+          <section style="margin-top:16px; border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:20px; background:#120d07">
+            <h3 style="margin:0 0 12px; font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:#f7e3ae">Easy Memory Tricks</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px">
+              <sc-for list="{{ tricks }}" as="t" hint-placeholder-count="6">
+                <div style="border:1px solid rgba(216,178,92,.2); border-radius:12px; padding:10px 14px; font-size:14px; color:#cbbb99"><span style="color:#f0d48a; font-weight:600">{{ t.n }}</span> = {{ t.m }}</div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ sPrices }}" hint-placeholder-val="{{ false }}">
+      <main style="animation:fadeUp .45s ease both; padding-top:30px">
+        <h2 style="margin:0 0 4px; font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:900; color:#f3e9d2">Price List</h2>
+        <p style="margin:0 0 20px; font-size:15px; font-weight:300; color:#cbbb99">Mayja Skin × Afro+ Fest · Sept 4–6 · 1–10 PM</p>
+        <section data-anim="1" style="border:1px solid rgba(216,178,92,.3); border-radius:22px; padding:8px 22px; background:#120d07">
+          <sc-for list="{{ prices }}" as="p" hint-placeholder-count="10">
+            <div style="display:flex; align-items:baseline; gap:10px; padding:12px 0; border-bottom:1px solid rgba(216,178,92,.1)">
+              <div style="font-size:15.5px; color:#f3e9d2">{{ p.n }}</div>
+              <div style="flex:1; border-bottom:1px dotted rgba(216,178,92,.35); transform:translateY(-4px)"></div>
+              <div style="font-family:'Cormorant Garamond',serif; font-weight:700; font-size:17px; color:#f0d48a">{{ p.p }}</div>
+            </div>
+          </sc-for>
+        </section>
+        <p data-anim="1" style="margin:18px 4px 0; text-align:center; font-size:13.5px; font-weight:300; color:#a08b63; line-height:1.6">All natural, thoughtfully crafted, intentional improvement of your skin. Carefully sourced &amp; incorporating all things amazing. <span style="color:#e6c987">Indulge your senses.</span></p>
+      </main>
+    </sc-if>
+
+  </div>
+
+  <nav style="position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(14,10,6,.92); backdrop-filter:blur(16px); border-top:1px solid rgba(216,178,92,.25)">
+    <div style="max-width:860px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr 88px 1fr 1fr; align-items:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom))">
+      <sc-for list="{{ navLeft }}" as="ni" hint-placeholder-count="2">
+        <button onClick="{{ ni.tap }}" style="border:none; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; font-family:Jost,sans-serif" style-active="transform:scale(.94)">
+          <span style="font-size:17px; color:{{ ni.fg }}">{{ ni.icon }}</span>
+          <span style="font-size:10.5px; font-weight:600; letter-spacing:.14em; color:{{ ni.fg }}">{{ ni.label }}</span>
+        </button>
+      </sc-for>
+      <div style="display:grid; place-items:center">
+        <button onClick="{{ openPay }}" style="cursor:pointer; border:none; width:66px; height:66px; margin-top:-30px; border-radius:50%; font-family:Jost,sans-serif; font-weight:700; font-size:13px; letter-spacing:.1em; color:#1a1206; background:linear-gradient(140deg,#f7e3ae,#c99b3f); box-shadow:0 10px 30px rgba(201,155,63,.5), 0 0 0 5px rgba(12,9,6,.9); animation:glowPulse 4s ease-in-out infinite" style-active="transform:scale(.93)">PAY</button>
+      </div>
+      <sc-for list="{{ navRight }}" as="ni" hint-placeholder-count="2">
+        <button onClick="{{ ni.tap }}" style="border:none; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; font-family:Jost,sans-serif" style-active="transform:scale(.94)">
+          <span style="font-size:17px; color:{{ ni.fg }}">{{ ni.icon }}</span>
+          <span style="font-size:10.5px; font-weight:600; letter-spacing:.14em; color:{{ ni.fg }}">{{ ni.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </nav>
+
+  <sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closePay }}" style="position:fixed; inset:0; z-index:80; background:rgba(6,4,2,.7); backdrop-filter:blur(8px); display:grid; place-items:end center; animation:fadeUp .3s ease both">
+      <div onClick="{{ stop }}" style="width:min(560px, 100%); box-sizing:border-box; max-height:88vh; overflow-y:auto; background:linear-gradient(165deg,#1c130a,#0e0a06); border:1px solid rgba(230,201,135,.45); border-bottom:none; border-radius:26px 26px 0 0; padding:26px 24px calc(28px + env(safe-area-inset-bottom))">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+          <h3 style="margin:0; font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:900; color:#f7e3ae">Fast Checkout ✦</h3>
+          <button onClick="{{ closePay }}" style="cursor:pointer; border:1px solid rgba(216,178,92,.4); background:none; color:#e6c987; border-radius:50%; width:36px; height:36px; font-size:16px; font-family:Jost,sans-serif" style-active="transform:scale(.92)">✕</button>
+        </div>
+        <p style="margin:6px 0 18px; font-size:14px; font-weight:300; color:#cbbb99">Scan a code or use the number — checkout in seconds.</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:14px">
+          <div style="border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px; text-align:center; background:#120d07">
+            <div style="font-weight:600; letter-spacing:.14em; font-size:12px; color:#62d9ff; margin-bottom:10px">VENMO</div>
+            <div style="display:grid; place-items:center">
+              <image-slot id="qr-venmo" shape="rounded" radius="12" src="assets/venmo-qr-hd.png" style="width:170px; height:170px; background:#ffffff" placeholder="Drop Venmo QR"></image-slot>
+            </div>
+            <div style="margin-top:10px; font-size:14px; color:#f3e9d2">@Madonna-Campbell</div>
+            <div style="font-size:12px; color:#a08b63">Madonna Campbell</div>
+          </div>
+          <div style="border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px; text-align:center; background:#120d07">
+            <div style="font-weight:600; letter-spacing:.14em; font-size:12px; color:#b18cff; margin-bottom:10px">ZELLE</div>
+            <div style="display:grid; place-items:center">
+              <image-slot id="qr-zelle" shape="rounded" radius="12" src="assets/zelle-qr-hd.png" style="width:170px; height:170px; background:#ffffff" placeholder="Drop Zelle QR"></image-slot>
+            </div>
+            <div style="margin-top:10px; font-size:14px; color:#f3e9d2">410-841-9918</div>
+            <div style="font-size:12px; color:#a08b63">Madonna Campbell</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px">
+          <div style="border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px; background:#120d07">
+            <div style="font-weight:600; letter-spacing:.14em; font-size:12px; color:#f0d48a">APPLE PAY</div>
+            <div style="margin-top:6px; font-size:15px; color:#f3e9d2">410-841-9918</div>
+            <div style="font-size:12px; color:#a08b63">+$2 convenience</div>
+          </div>
+          <div style="border:1px solid rgba(216,178,92,.3); border-radius:18px; padding:16px; background:#120d07">
+            <div style="font-weight:600; letter-spacing:.14em; font-size:12px; color:#f0d48a">TAP TO PAY</div>
+            <div style="margin-top:6px; font-size:15px; color:#f3e9d2">Wallet · contactless</div>
+            <div style="font-size:12px; color:#a08b63">Ask staff to start it</div>
+          </div>
+        </div>
+        <div style="margin-top:18px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:14px; color:#a08b63">Madonna Campbell — CEO, Mayja Skin</div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;festGlow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Style&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Style&quot;}}">
+const FAMS = {
+  sweet:{g:'her',label:'Sweet',traits:'Playful • Flirty • Delicious',c:['#ff5c8a','#ffb0c9','#ffc46b'],orbs:['Strawberry candy','Pink fizz','Sugared amber']},
+  fruity:{g:'her',label:'Fruity',traits:'Juicy • Bright • Fun',c:['#ff8a3d','#ffd166','#ff5c5c'],orbs:['Mango sun','Pineapple crush','Berry pop']},
+  ff:{g:'her',label:'Fruity Floral',traits:'Feminine • Juicy • Crowd-Pleasing',c:['#ff9d7e','#ff7eb3','#ffd9a0'],orbs:['Peach nectar','Rose lemonade','Golden honey']},
+  floral:{g:'her',label:'Floral',traits:'Feminine • Elegant • Romantic',c:['#b98aff','#ff9ecb','#e8d3ff'],orbs:['Night orchid','Soft petals','Almond cream']},
+  warm:{g:'her',label:'Warm + Gourmand',traits:'Rich • Cozy • Sexy • Edible',c:['#e09a3e','#8a4b1f','#f3c377'],orbs:['Amber glow','Caramel drizzle','Toasted vanilla']},
+  clean:{g:'her',label:'Clean',traits:'Fresh • Soft • Effortless',c:['#9fd4ef','#5fa8cf','#d9f0fa'],orbs:['Crisp linen','Ocean air','White petals']},
+  fresh:{g:'him',label:'Fresh + Clean',traits:'Crisp • Cool • Easy to Wear',c:['#3ec9f0','#0a6aa8','#bfeaf8'],orbs:['Cold water','Sea spray','Clean skin']},
+  grn:{g:'him',label:'Fresh + Floral',traits:'Bright • Smooth • Different',c:['#8fd694','#3f9d5f','#d6f0c2'],orbs:['Cut grass','Spring bloom','Pink pepper']},
+  gour:{g:'him',label:'Sweet + Gourmand',traits:'Delicious • Warm • Addictive',c:['#c98a4b','#7a4a2b','#e8b56a'],orbs:['Melted caramel','Dark chocolate','Warm amber']},
+  rich:{g:'him',label:'Rich + Luxurious',traits:'Statement-Making • Regal • Powerful',c:['#8a5cf0','#d8b25c','#4a2f80'],orbs:['Saffron rose','Dubai gold','Velvet night']},
+  dark:{g:'him',label:'Dark + Woody',traits:'Smoky • Sexy • Powerful',c:['#8a8a96','#3a3a44','#8a6a4a'],orbs:['Oud smoke','Dark woods','Midnight']}
+};
+const SCENTS = [
+  {id:'sweetthang',n:'Sweet Thang',g:'her',f:'sweet',notes:'Strawberry Fizz Candy • Amber',mem:'Strawberry candy with a sexy amber finish.',line:'If you like sweet and flirty, smell this!',tags:['sweet']},
+  {id:'bubbly',n:'Bubbly Mimosa',g:'her',f:'sweet',notes:'Pink Rose • Sparkling Citrus • Cranberry',mem:'Brunch, bubbles and pretty pink energy.',tags:['soft']},
+  {id:'fairytale',n:'Fairytale & Fantasy',g:'her',f:'sweet',notes:'Pear • Watermelon • Musk',mem:'Juicy, dreamy and softly feminine.',tags:['soft']},
+  {id:'rainbow',n:'Rainbow Fantasy',g:'her',f:'sweet',notes:'Squishmallow Accord • Pear • Peach',mem:'Fluffy, sweet and playful.',tags:['sweet','soft']},
+  {id:'forbidden',n:'Forbidden Fruit',g:'her',f:'fruity',notes:'Pineapple • Peony • Apple • Mango • Tangerine',mem:'The whole fruit basket — but sexy.',tags:['fruity','tropical']},
+  {id:'lemontiger',n:'Lemon Tiger Bomb',g:'her',f:'fruity',notes:'Tiger Lily • Coconut Milk',mem:'Tropical florals dipped in creamy coconut.',tags:['tropical','different']},
+  {id:'yumcrush',n:'Yum Crush',g:'her',f:'fruity',notes:'Pistachio • Peach',mem:'Creamy pistachio meets juicy peach.',line:'She smells good enough to eat.',tags:['sweet']},
+  {id:'miami',n:'Miami Heat',g:'her',f:'fruity',notes:'Red Florals • Coconut',mem:'Hot-girl vacation in a bottle.',tags:['tropical']},
+  {id:'treasure',n:'Treasure',g:'her',f:'fruity',notes:'White Currant • Praline • Pomegranate',mem:'Juicy fruit with a rich, sweet finish.',tags:['fruity']},
+  {id:'pleasure',n:'Pleasure',g:'her',f:'fruity',notes:'Pink Florals • Amber • Pomegranate',mem:'Pretty, sensual and feminine.',tags:['soft']},
+  {id:'champs',n:'Champs',g:'her',f:'fruity',notes:'Ripe Berries • Tangerine',mem:'Bright berries with a sparkling citrus pop.',tags:['fruity']},
+  {id:'honeygoddess',n:'Honey Goddess',g:'her',f:'ff',notes:'Citrus Honey • Lemon',mem:'Golden honey kissed with bright lemon.',tags:[]},
+  {id:'supernova',n:'Supernova',g:'her',f:'ff',notes:'Lychee • Peach',mem:'Juicy, sparkling and addictive.',tags:['fruity']},
+  {id:'savor',n:'Savor',g:'her',f:'ff',notes:'Plum • Honey Nectar',mem:'Deep juicy plum dripping in golden nectar.',tags:['different']},
+  {id:'overlove',n:'Over Love',g:'her',f:'ff',notes:'Dark Cherry • Bergamot • Amber',mem:'Dark cherry with a grown-and-sexy finish.',tags:['sexy']},
+  {id:'texas',n:'Texas Sparkle',g:'her',f:'ff',notes:'Honeysuckle • Coconut',mem:'Sweet southern florals on a tropical breeze.',tags:['different']},
+  {id:'coconutwater',n:'Golden Coconut Water',g:'her',f:'ff',notes:'Coconut • White Peach',mem:'Fresh coconut water with juicy white peach.',line:'Think expensive tropical vacation.',tags:['clean','tropical']},
+  {id:'paris',n:'Nights in Paris',g:'her',f:'ff',notes:'Raspberry • Peony • White Musk',mem:'Romantic, fruity and effortlessly sexy.',tags:['soft','sexy']},
+  {id:'decadence',n:'Decadence',g:'her',f:'ff',notes:'Orange Blossom • Jasmine • French Sweet Cream',mem:'Creamy florals with luxurious dessert energy.',tags:['expensive']},
+  {id:'luminous',n:'Luminous',g:'her',f:'ff',notes:'Bourbon Vanilla • Jasmine • Black Pepper • Pink Pepper',mem:'Warm vanilla, sexy florals and a spicy sparkle.',tags:['sexy','expensive']},
+  {id:'perfect',n:'Perfect',g:'her',f:'floral',notes:'Daffodil • Almond Milk',mem:'Soft yellow florals wrapped in creamy almond milk.',tags:['soft']},
+  {id:'orchidnoir',n:'Orchid Noir',g:'her',f:'floral',notes:'Orchid • Marshmallow • Sweet White Amber',mem:'Dark orchid covered in fluffy marshmallow.',line:'Sweet, sexy and mysterious.',tags:['sexy']},
+  {id:'bank',n:'Bank',g:'her',f:'floral',notes:'Baccarat Rouge 540–Inspired',mem:'Airy, luxurious, sweet amber sophistication.',line:'If she loves that expensive Baccarat-style profile, start here.',tags:['expensive']},
+  {id:'golden',n:'Golden',g:'her',f:'warm',notes:'Tonka Bean • Praline',mem:'Warm, nutty, caramelized luxury.',tags:['sweet']},
+  {id:'amberfluff',n:'Amber Fluff',g:'her',f:'warm',notes:'Toasted Marshmallow • Egyptian Vanilla • Sweet Amber • Cedarwood',mem:'A toasted vanilla cloud with warm amber underneath.',line:'Cozy…but make it sexy.',tags:['sweet','expensive']},
+  {id:'chocolate',n:'Chocolate',g:'her',f:'warm',notes:'Golden Agarwood Oud',mem:'Deep, rich and luxurious — not your basic sweet scent.',tags:['different']},
+  {id:'silksantal',n:'Silk Santal',g:'her',f:'warm',notes:'Indian & Arabian Sandalwood • Linen • Sweet White Amber',mem:'Creamy sandalwood wrapped in clean silk.',line:'Quiet luxury in a bottle.',tags:['sexy','expensive']},
+  {id:'mac',n:'Mac',g:'her',f:'clean',notes:'Mango • White Florals • Linen',mem:'Fresh linen with a juicy mango twist.',tags:['clean']},
+  {id:'angelgames',n:'Angel Games',g:'her',f:'clean',notes:'Pear Blossom • Bluebird Orchid • Peony • Blueberry',mem:'Fresh, pretty florals with a juicy blue-fruit sparkle.',tags:['clean']},
+  {id:'roma',n:'Roma',g:'him',f:'fresh',notes:'Crisp • Oceanic • Clean',mem:'Fresh out the shower, but expensive.',line:'If you like clean, crisp colognes, start with Roma.',tags:['everyday']},
+  {id:'deep',n:'Deep',g:'him',f:'fresh',notes:'Cool Water–Style Freshness',mem:'Cold water, fresh air, clean skin.',line:'For the man who loves that classic cool, aquatic freshness.',tags:['everyday']},
+  {id:'ultraself',n:'Ultra Self',g:'him',f:'fresh',notes:'Oceanic Notes • Florals',mem:'Ocean breeze with a smooth floral edge.',line:'Fresh and masculine, but softer and more elevated.',tags:['everyday']},
+  {id:'bond',n:'Bond',g:'him',f:'grn',notes:'Light Florals • Fresh Grass Accord',mem:'Fresh-cut grass on a bright spring morning.',line:'Light, bright and different — smell Bond.',tags:['different','everyday']},
+  {id:'aura',n:'Aura',g:'him',f:'grn',notes:'Pink Pepper • Jasmine • Rose • Panna Cotta • Soft Amber • Tonka Bean',mem:'Fresh spice meets creamy sweetness.',line:'Starts bright and spicy, turns smooth, warm and slightly sweet.',tags:['sexy','different','date']},
+  {id:'caramale',n:'Caramale',g:'him',f:'gour',notes:'Caramel • Chocolate • Amber',mem:'Chocolate caramel wrapped in warm amber.',line:'Sweet but still masculine — try Caramale.',tags:[]},
+  {id:'satin',n:'Satin Nights',g:'him',f:'gour',notes:'Violet • Bulgarian Rose • Vanilla • Amber • Caramel',mem:'Velvet florals dipped in vanilla caramel.',line:'Smooth, sweet, luxurious — made for nighttime.',tags:['sexy','expensive','date']},
+  {id:'dubai',n:'Dubai King',g:'him',f:'rich',notes:'Grape • Saffron • Rose • Patchouli • Jasmine • Musk • Amber',mem:'Luxury in Dubai after dark.',line:'Rich, exotic and powerful — a statement fragrance.',tags:['strong','expensive','different']},
+  {id:'london',n:'London Nights',g:'him',f:'rich',notes:'Bergamot • Cumin • Cardamom • Bitter Almond • Lavender • Jasmine • Vanilla • Sandalwood • Amber • Cedarwood',mem:'Spiced London nightlife in a bottle.',line:'It has layers — it gets warmer and sexier the longer you wear it.',tags:['sexy','strong','expensive','date']},
+  {id:'savage',n:'Savage Knight',g:'him',f:'dark',notes:'Oud Wood • Polo Blue Gold • Ombré Nomade • Sauvage Elixir–Style Accords',mem:'Four powerful men’s fragrance styles collide.',line:'If you want something STRONG, masculine and unforgettable — Savage Knight.',tags:['strong','dark']},
+  {id:'blackorchid',n:'Black Orchid',g:'him',f:'dark',notes:'Smoky Accord • Sweet White Orchid',mem:'Smoke wrapped around a sweet white orchid.',line:'Dark and smoky, but that orchid gives it a smooth sweetness.',tags:['sexy','dark','date']}
+];
+const DUPES = [
+  {n:'Baccarat Rouge 540',b:'Maison Francis Kurkdjian',g:'her',m:['bank','silksantal','luminous']},
+  {n:'Cloud',b:'Ariana Grande',g:'her',m:['amberfluff','bank','golden']},
+  {n:'Pink Sugar',b:'Aquolina',g:'her',m:['sweetthang','rainbow','yumcrush']},
+  {n:'La Vie Est Belle',b:'Lancôme',g:'her',m:['golden','luminous','decadence']},
+  {n:'Good Girl',b:'Carolina Herrera',g:'her',m:['luminous','orchidnoir','overlove']},
+  {n:'Light Blue',b:'Dolce & Gabbana',g:'her',m:['mac','angelgames','coconutwater']},
+  {n:'Miss Dior',b:'Dior',g:'her',m:['paris','pleasure','perfect']},
+  {n:'Delina',b:'Parfums de Marly',g:'her',m:['paris','supernova','pleasure']},
+  {n:'Flowerbomb',b:'Viktor & Rolf',g:'her',m:['pleasure','orchidnoir','decadence']},
+  {n:'Chance Eau Tendre',b:'Chanel',g:'her',m:['fairytale','angelgames','perfect']},
+  {n:'Coco Mademoiselle',b:'Chanel',g:'her',m:['luminous','decadence','bank']},
+  {n:'Sì',b:'Giorgio Armani',g:'her',m:['treasure','savor','champs']},
+  {n:'Burberry Her',b:'Burberry',g:'her',m:['overlove','champs','supernova']},
+  {n:'Black Opium',b:'YSL',g:'her',m:['amberfluff','golden','luminous']},
+  {n:'Libre',b:'YSL',g:'her',m:['luminous','decadence','silksantal']},
+  {n:'Lost Cherry',b:'Tom Ford',g:'her',m:['overlove','savor','treasure']},
+  {n:'Bombshell',b:'Victoria’s Secret',g:'her',m:['bubbly','champs','paris']},
+  {n:'My Way',b:'Giorgio Armani',g:'her',m:['perfect','texas','decadence']},
+  {n:'Daisy',b:'Marc Jacobs',g:'her',m:['perfect','angelgames','fairytale']},
+  {n:'Gucci Bloom',b:'Gucci',g:'her',m:['pleasure','perfect','decadence']},
+  {n:'Brazilian Crush Cheirosa 62',b:'Sol de Janeiro',g:'her',m:['miami','coconutwater','golden']},
+  {n:'Vanilla 28',b:'Kayali',g:'her',m:['amberfluff','golden','luminous']},
+  {n:'Santal 33',b:'Le Labo',g:'her',m:['silksantal','chocolate','bank']},
+  {n:'Devotion',b:'Kayali',g:'her',m:['golden','amberfluff','decadence']},
+  {n:'Chance',b:'Chanel',g:'her',m:['bubbly','champs','supernova']},
+  {n:'J’adore',b:'Dior',g:'her',m:['perfect','decadence','honeygoddess']},
+  {n:'Born in Roma',b:'Valentino',g:'her',m:['savor','overlove','decadence']},
+  {n:'Ari',b:'Ariana Grande',g:'her',m:['rainbow','fairytale','sweetthang']},
+  {n:'Olympéa',b:'Paco Rabanne',g:'her',m:['luminous','bank','decadence']},
+  {n:'Glossier You',b:'Glossier',g:'her',m:['perfect','angelgames','mac']},
+  {n:'Ambroxan',b:'Krigler / niche',g:'her',m:['bank','silksantal','golden']},
+  {n:'Ocean Breeze',b:'Bath & Body Works',g:'her',m:['mac','angelgames','coconutwater']},
+  {n:'Gorgeous',b:'Rihanna Fenty',g:'her',m:['champs','treasure','overlove']},
+  {n:'Halloween',b:'J. Del Pozo',g:'her',m:['forbidden','lemontiger','miami']},
+  {n:'Cool Water',b:'Davidoff',g:'him',m:['deep','roma','ultraself']},
+  {n:'Sauvage',b:'Dior',g:'him',m:['savage','roma','london']},
+  {n:'Sauvage Elixir',b:'Dior',g:'him',m:['savage','london','dubai']},
+  {n:'Bleu de Chanel',b:'Chanel',g:'him',m:['roma','ultraself','deep']},
+  {n:'Acqua di Giò',b:'Giorgio Armani',g:'him',m:['deep','roma','ultraself']},
+  {n:'Dylan Blue',b:'Versace',g:'him',m:['ultraself','roma','deep']},
+  {n:'Eros',b:'Versace',g:'him',m:['caramale','aura','satin']},
+  {n:'1 Million',b:'Paco Rabanne',g:'him',m:['caramale','satin','london']},
+  {n:'Stronger With You',b:'Emporio Armani',g:'him',m:['caramale','satin','aura']},
+  {n:'Aventus',b:'Creed',g:'him',m:['london','dubai','roma']},
+  {n:'Oud Wood',b:'Tom Ford',g:'him',m:['savage','blackorchid','dubai']},
+  {n:'Ombré Nomade',b:'Louis Vuitton',g:'him',m:['savage','dubai','blackorchid']},
+  {n:'Polo Blue',b:'Ralph Lauren',g:'him',m:['deep','roma','savage']},
+  {n:'Black Orchid',b:'Tom Ford',g:'him',m:['blackorchid','satin','london']},
+  {n:'Y Eau de Parfum',b:'YSL',g:'him',m:['ultraself','aura','roma']},
+  {n:'Le Male',b:'Jean Paul Gaultier',g:'him',m:['aura','caramale','satin']},
+  {n:'Spicebomb',b:'Viktor & Rolf',g:'him',m:['london','savage','caramale']},
+  {n:'Jazz Club',b:'Maison Margiela',g:'him',m:['london','caramale','dubai']},
+  {n:'Phantom',b:'Paco Rabanne',g:'him',m:['roma','ultraself','bond']},
+  {n:'The Most Wanted',b:'Azzaro',g:'him',m:['caramale','satin','dubai']},
+  {n:'Gentleman',b:'Givenchy',g:'him',m:['blackorchid','london','savage']},
+  {n:'Wanted',b:'Azzaro',g:'him',m:['aura','bond','ultraself']},
+  {n:'Fahrenheit',b:'Dior',g:'him',m:['dubai','london','savage']},
+  {n:'Terre d’Hermès',b:'Hermès',g:'him',m:['roma','bond','ultraself']},
+  {n:'La Nuit de l’Homme',b:'YSL',g:'him',m:['aura','satin','london']},
+  {n:'Very Sexy',b:'Victoria’s Secret Men',g:'him',m:['caramale','aura','satin']},
+  {n:'Invictus',b:'Paco Rabanne',g:'him',m:['deep','ultraself','roma']},
+  {n:'Legend',b:'Mont Blanc',g:'him',m:['caramale','satin','aura']},
+  {n:'Tobacco Vanille',b:'Tom Ford',g:'him',m:['satin','blackorchid','dubai']}
+];
+const LAYER = {
+  sweet:'Claribel Body Balm + Lux Sugar Butter Scrub', fruity:'Lux Body Oil + Lux Orchid & Pear Potion',
+  ff:'Lux Body Oil + Claribel Body Balm', floral:'Lux Body Potion + Lux Slick Skin Stick',
+  warm:'Golden Body Balm + Lux Body Oil', clean:'Lux Body Oil + Deodorizer Spray',
+  fresh:'Men’s Beard Balm & Oil Combo + Deodorizer Spray', grn:'Lux Body Oil + Lux Slick Skin Stick',
+  gour:'Golden Body Balm + Lux Body Oil', rich:'Lux Body Oil + Lux Slick Skin Stick',
+  dark:'Men’s Beard Balm & Oil Combo + Lux Body Oil'
+};
+const CHIPS = {
+  her:[{l:'Sexy',t:'sexy'},{l:'Expensive',t:'expensive'},{l:'Tropical / vacation',t:'tropical'},{l:'Soft & feminine',t:'soft'},{l:'Something different',t:'different'}],
+  him:[{l:'Sexy',t:'sexy'},{l:'Strong',t:'strong'},{l:'Expensive',t:'expensive'},{l:'Every day',t:'everyday'},{l:'Date night',t:'date'},{l:'Something different',t:'different'}]
+};
+const QUICK = {
+  her:[['SWEET',['sweetthang','yumcrush','amberfluff','golden']],['FRUITY',['forbidden','supernova','champs','treasure']],['SEXY',['orchidnoir','overlove','luminous','silksantal']],['CLEAN',['mac','angelgames','coconutwater']],['TROPICAL',['miami','coconutwater','lemontiger','forbidden']],['SOFT & FEMININE',['perfect','fairytale','paris','pleasure']],['RICH / EXPENSIVE',['bank','silksantal','amberfluff','luminous']],['DIFFERENT',['chocolate','savor','texas','lemontiger']]],
+  him:[['FRESH',['roma','deep','ultraself']],['CLEAN',['roma','bond','deep']],['SWEET',['caramale','aura','satin']],['SEXY',['aura','london','blackorchid','satin']],['STRONG',['savage','dubai','london']],['DARK',['blackorchid','savage']],['EXPENSIVE',['dubai','london','satin']],['DIFFERENT',['bond','aura','dubai']],['EVERY DAY',['roma','deep','ultraself','bond']],['DATE NIGHT',['aura','london','satin','blackorchid']]]
+};
+const TRICKS = [
+  {n:'ROMA',m:'Ocean Clean'},{n:'DEEP',m:'Cool Water'},{n:'BOND',m:'Green + Spring'},{n:'AURA',m:'Spicy + Creamy'},
+  {n:'CARAMALE',m:'Chocolate Caramel'},{n:'ULTRA SELF',m:'Ocean + Flowers'},{n:'DUBAI KING',m:'Rich + Exotic'},
+  {n:'LONDON NIGHTS',m:'Spiced Nightlife'},{n:'SAVAGE KNIGHT',m:'Dark + Powerful'},{n:'BLACK ORCHID',m:'Smoke + Sweet Flower'},{n:'SATIN NIGHTS',m:'Rose + Vanilla Caramel'}
+];
+const FORMULA = [
+  {n:'1',t:'ASK',d:'“What do you normally like — sweet, fruity, floral, warm or fresh?”'},
+  {n:'2',t:'SPRAY',d:'Give them 2–3 scents maximum so they don’t get overwhelmed.'},
+  {n:'3',t:'DESCRIBE THE FEELING',d:'Not just notes: “This one is juicy and flirty.” “This one smells rich and expensive.” “This one gives vacation.” “This one is grown and sexy.”'},
+  {n:'4',t:'CLOSE',d:'“Which one smells the most like YOU?” Then: “Wear Mayja Skin. Smell Expensive.”'}
+];
+const PRICES = [
+  ['Mayja Splash For Him/Her — Small','$30'],['Mayja Splash For Him/Her — Large','$50'],['Claribel Body Balm 8 oz','$25'],
+  ['Exquisite Scalp Food','$35'],['Triple Thickk Butter 8 oz','$35'],['4-Pack Mix Fragrance','$75'],['Lux Oil Roll On','$20'],
+  ['Lux Body Oil','$40'],['Lux Orchid & Pear Potion','$8'],['Lux Slick Skin Stick','$10'],['Men’s Beard Balm & Oil Combo','$45'],
+  ['Deodorizer Spray','$15'],['Lux Sugar Butter Scrub','$30'],['Ultra Beam Glow Drops','$20'],['Hello Summer Fan','$15'],['Lux Body Potion','$15']
+];
+const byId = {}; SCENTS.forEach(s => byId[s.id] = s);
+
+class Component extends DCLogic {
+  state = { screen:'home', gender:'her', query:'', quizFam:null, chips:[], resultIds:[], matchNote:'', email:'', joined:false, payOpen:false, joinOpen:false };
+  componentDidMount(){ this.setupIO(); }
+  componentDidUpdate(){ this.setupIO(); }
+  setupIO(){
+    if (this.props.reduceMotion) return;
+    if (!this.io) this.io = new IntersectionObserver(es => es.forEach(e => {
+      const t = e.target;
+      if (e.isIntersecting) { t.style.opacity = '1'; t.style.transform = 'none'; }
+      else { t.style.opacity = '0'; t.style.transform = 'scale(.94) translateY(28px)'; }
+    }), { threshold:.12 });
+    document.querySelectorAll('[data-anim]').forEach(el => {
+      if (el.dataset.io) return; el.dataset.io = '1';
+      el.style.transition = 'opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1)';
+      this.io.observe(el);
+    });
+  }
+  go(screen, extra){ this.setState(Object.assign({ screen }, extra || {})); window.scrollTo(0, 0); }
+  scentCards(ids){
+    return ids.slice(0,3).map((id, i) => {
+      const s = byId[id]; const F = FAMS[s.f];
+      return { rank:i+1, name:s.n, notes:s.notes, mem:s.mem, line:s.line||'', hasLine:!!s.line, famLabel:F.label.toUpperCase(), c0:F.c[0], c1:F.c[1], c2:F.c[2], layer:LAYER[s.f] };
+    });
+  }
+  renderVals(){
+    const st = this.state, g = st.gender, isHer = g === 'her';
+    const gender = { genderWord: isHer?'her':'him', genderPr: isHer?'she':'he', genderPoss: isHer?'her':'his', genderPoss2: isHer?'Her':'His', genderPoss3: isHer?'her':'his' };
+    const fams = Object.keys(FAMS).filter(k => FAMS[k].g === g);
+    const gold = 'linear-gradient(120deg,#f0d48a,#c99b3f)';
+    const famStrip = fams.map(k => ({ label:FAMS[k].label, c0:FAMS[k].c[0], c1:FAMS[k].c[1], c2:FAMS[k].c[2], count:SCENTS.filter(s=>s.f===k).length, open:()=>this.go('fams') }));
+    const famList = fams.map(k => { const F = FAMS[k]; return { label:F.label, traits:F.traits, c0:F.c[0], c1:F.c[1], c2:F.c[2], orbs:F.orbs,
+      scents: SCENTS.filter(s=>s.f===k).map(s => ({ n:s.n, pick:()=>{ const sib = SCENTS.filter(x=>x.f===k && x.id!==s.id).slice(0,2).map(x=>x.id); this.go('results',{ resultIds:[s.id].concat(sib), matchNote:F.label.toUpperCase()+' FAMILY' }); } })) }; });
+    const q = st.query.trim().toLowerCase();
+    const dupePool = DUPES.filter(d => d.g === g);
+    const dupeHits = (q ? dupePool.filter(d => (d.n+' '+d.b).toLowerCase().includes(q)) : dupePool.slice(0,6)).slice(0,8)
+      .map(d => ({ n:d.n, b:d.b, pick:()=>this.go('results',{ resultIds:d.m, matchNote:'MATCHED TO '+d.n.toUpperCase() }) }));
+    const quizFams = fams.map(k => { const F = FAMS[k]; return { label:F.label, traits:F.traits, orbs:F.orbs, c0:F.c[0], c1:F.c[1], c2:F.c[2], pick:()=>this.setState({ quizFam:k, chips:[] }) }; });
+    const quizChips = CHIPS[g].map(c => { const on = st.chips.includes(c.t);
+      return { label:c.l, bg:on?'rgba(230,201,135,.18)':'#120d07', bd:on?'rgba(240,212,138,.9)':'rgba(216,178,92,.3)', fg:on?'#f7e3ae':'#cbbb99',
+        tap:()=>{ let chips = on ? st.chips.filter(t=>t!==c.t) : st.chips.concat(c.t).slice(-2); this.setState({ chips }); } }; });
+    const quickRows = QUICK[g].map(r => ({ want:'I want something '+r[0], names:r[1].map(id=>byId[id].n).join(' • ') }));
+    const cheatFams = fams.map(k => { const F = FAMS[k]; return { label:F.label, traits:F.traits, c0:F.c[0], c1:F.c[1],
+      scents:SCENTS.filter(s=>s.f===k).map(s=>({ name:s.n, notes:s.notes, mem:s.mem, line:s.line||'', hasLine:!!s.line })) }; });
+    const navDef = [ {k:'home',label:'MATCH',icon:'✦'}, {k:'fams',label:'FAMILIES',icon:'❋'}, {k:'cheat',label:'STAFF',icon:'♛'}, {k:'prices',label:'PRICES',icon:'♢'} ];
+    const nav = navDef.map(n => ({ label:n.label, icon:n.icon, fg: st.screen===n.k ? '#f0d48a' : '#8a795b', tap:()=>this.go(n.k) }));
+    return Object.assign({}, gender, {
+      festGlow: this.props.festGlow !== false, noFestGlow: this.props.festGlow === false,
+      sHome:st.screen==='home', sSearch:st.screen==='search', sQuiz:st.screen==='quiz', sResults:st.screen==='results', sFams:st.screen==='fams', sCheat:st.screen==='cheat', sPrices:st.screen==='prices',
+      isHer, isHim:!isHer,
+      herBg: isHer?gold:'transparent', herFg: isHer?'#1a1206':'#a08b63', himBg: !isHer?gold:'transparent', himFg: !isHer?'#1a1206':'#a08b63',
+      setHer:()=>this.setState({ gender:'her', screen:['results','quiz'].includes(st.screen)?'home':st.screen, quizFam:null, chips:[], query:'' }),
+      setHim:()=>this.setState({ gender:'him', screen:['results','quiz'].includes(st.screen)?'home':st.screen, quizFam:null, chips:[], query:'' }),
+      goHome:()=>this.go('home'), goSearch:()=>this.go('search',{query:''}), goQuiz:()=>this.go('quiz',{quizFam:null,chips:[]}), goFams:()=>this.go('fams'),
+      famStrip, famList, quizFams, quizChips,
+      quizStep1: !st.quizFam, quizStep2: !!st.quizFam,
+      pickedFamLabel: st.quizFam ? FAMS[st.quizFam].label : '',
+      backToStep1:()=>this.setState({ quizFam:null }),
+      seeMatch:()=>{ const fam = st.quizFam; const scored = SCENTS.filter(s=>s.g===g).map((s,i)=>({ id:s.id, sc:(s.f===fam?3:0) + s.tags.filter(t=>st.chips.includes(t)).length*2 - i*0.001 })).sort((a,b)=>b.sc-a.sc);
+        this.go('results',{ resultIds:scored.slice(0,3).map(x=>x.id), matchNote:'YOUR VIBE: '+FAMS[fam].label.toUpperCase() }); },
+      query: st.query, onQuery:(e)=>this.setState({ query:e.target.value }),
+      searchHint: isHer ? 'e.g. Baccarat Rouge, Cloud, Miss Dior…' : 'e.g. Cool Water, Sauvage, Bleu de Chanel…',
+      dupeHits, noHits: q.length > 1 && dupeHits.length === 0,
+      results: this.scentCards(st.resultIds), matchNote: st.matchNote,
+      cheatFams, quickRows, tricks:TRICKS, formula:FORMULA.map(f=>({ n:f.n, t:f.t, d:f.d })),
+      prices: PRICES.map(p=>({ n:p[0], p:p[1] })),
+      navLeft: nav.slice(0,2), navRight: nav.slice(2),
+      payOpen: st.payOpen, openPay:()=>this.setState({ payOpen:true }), closePay:()=>this.setState({ payOpen:false }), stop:(e)=>e.stopPropagation(),
+      joinOpen: st.joinOpen, openJoin:()=>this.setState({ joinOpen:true }), closeJoin:()=>this.setState({ joinOpen:false }),
+      email: st.email, onEmail:(e)=>this.setState({ email:e.target.value }), join:()=>{ if(st.email.trim()) this.setState({ joined:true }); },
+      joined: st.joined, notJoined: !st.joined
+    });
+  }
+}
+</script>
+</body>
+</html>
