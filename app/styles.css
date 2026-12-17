@@ -90,17 +90,17 @@
      Declared so form controls and scrollbars follow rather than render light. */
   color-scheme: dark;
 
-  --bg: #0a0504;
-  --bg-2: #3d0a11;
-  --panel: #150a09;
-  --panel-2: #1a0c0b;
-  --panel-3: #0f0706;
-  --panel-4: #24100f;
+  --bg: #140508;
+  --bg-2: #5e0d1c;
+  --panel: #1c0a0d;
+  --panel-2: #230d11;
+  --panel-3: #150709;
+  --panel-4: #2b1013;
   --ink: #f3e9d2;
   --ink-bright: #fdf6e4;
   --muted: #cbbb99;
   --dim: #a08b63;
-  --faint: #8a795b;
+  --faint: #94835f;
 
   --gold: #e6c987;
   --gold-lt: #f7e3ae;
@@ -111,11 +111,11 @@
   --gold-lt-rgb: 230, 201, 135;
   --gold-grad: linear-gradient(120deg, #f0d48a, #c99b3f);
 
-  --red: #ff4257;
-  --red-lt: #ff8a98;
-  --red-rgb: 226, 32, 56;
-  --crimson: #8e0f22;
-  --crimson-dp: #5c0713;
+  --red: #ff3b52;
+  --red-lt: #ff93a0;
+  --red-rgb: 232, 28, 50;
+  --crimson: #a0122a;
+  --crimson-dp: #6b0918;
   --red-grad: linear-gradient(120deg, #ff4257, #8e0f22);
   --cyan: #62d9ff;
 
@@ -278,9 +278,16 @@ img { display: block; max-width: 100%; }
   padding: 0;
 }
 
+/* The logo is the one thing on screen that never takes the event's colours.
+   It ships exactly as Madonna's artwork: no filter, no tint, no blend mode,
+   no opacity. The red ground behind it is what makes the gold read — recolour
+   the background instead if it ever needs to stand out more. */
 .brand__logo {
   height: 54px;
   width: auto;
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
 
 .fest-tag {
@@ -420,7 +427,7 @@ img { display: block; max-width: 100%; }
   border: 1px solid rgba(var(--gold-rgb), .3);
   border-radius: 18px;
   padding: 16px 18px;
-  background: linear-gradient(155deg, var(--panel-4), #0f0605);
+  background: linear-gradient(155deg, var(--panel-4), #160608);
   position: relative;
   overflow: hidden;
   transition: border-color .25s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
@@ -440,7 +447,7 @@ img { display: block; max-width: 100%; }
 }
 .option > * { position: relative; z-index: 1; }
 .option--quiz {
-  background: linear-gradient(155deg, #210d14, #0f0605);
+  background: linear-gradient(155deg, #2a0e16, #160608);
 }
 .option--quiz::after {
   background: radial-gradient(circle, rgba(var(--red-rgb), .22), transparent 70%);
@@ -637,7 +644,7 @@ img { display: block; max-width: 100%; }
 .duo-card:active { transform: scale(.98); }
 
 .duo-card--follow {
-  background: linear-gradient(155deg, #210d14, var(--panel-3));
+  background: linear-gradient(155deg, #2a0e16, var(--panel-3));
 }
 .duo-card--follow:hover { border-color: rgba(var(--red-rgb), .6); }
 
@@ -885,7 +892,7 @@ img { display: block; max-width: 100%; }
   background: var(--panel);
   transition: border-color .2s ease, background .2s ease, transform .1s ease;
 }
-.hit:hover { border-color: rgba(var(--gold-lt-rgb), .65); background: #1a0d0a; }
+.hit:hover { border-color: rgba(var(--gold-lt-rgb), .65); background: #210a0e; }
 .hit:active { transform: scale(.985); }
 
 .hit__name {
@@ -1351,7 +1358,7 @@ img { display: block; max-width: 100%; }
   border: 1px solid rgba(var(--red-rgb), .35);
   border-radius: 18px;
   padding: 20px;
-  background: linear-gradient(150deg, #210d14, var(--panel));
+  background: linear-gradient(150deg, #2a0e16, var(--panel));
 }
 .quick h3 {
   margin: 0 0 12px;
@@ -1458,7 +1465,7 @@ img { display: block; max-width: 100%; }
   padding: 12px 18px;
   border: 1px solid rgba(var(--gold-lt-rgb), .45);
   border-radius: 16px;
-  background: linear-gradient(150deg, #1f0c0a, #0f0706);
+  background: linear-gradient(150deg, #260c10, #150709);
   box-shadow: 0 10px 26px rgba(6, 4, 2, .55);
 }
 .tally__count {
@@ -1636,7 +1643,7 @@ img { display: block; max-width: 100%; }
   letter-spacing: .1em;
   color: var(--gold-ink);
   background: linear-gradient(140deg, #f7e3ae, #c99b3f);
-  box-shadow: 0 10px 30px rgba(201, 155, 63, .5), 0 0 0 5px rgba(10, 5, 4, .95);
+  box-shadow: 0 10px 30px rgba(201, 155, 63, .5), 0 0 0 5px rgba(20, 5, 8, .95);
   animation: glowPulse 4s ease-in-out infinite;
   transition: transform .1s ease;
 }
@@ -2117,7 +2124,7 @@ img { display: block; max-width: 100%; }
   text-align: center;
   font-size: 13.5px;
   line-height: 1.45;
-  color: #3a2a14;
+  color: #4a1620;
 }
 
 .qr-panel__how strong { color: #0f0a04; }

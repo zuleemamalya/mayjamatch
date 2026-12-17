@@ -327,9 +327,9 @@
   function resultsScreen() {
     var G = g();
     var cards = scentCards(state.resultIds).map(function (r) {
-      var bg = 'linear-gradient(160deg, ' + r.c[1] + '2e 0%, #150a09 45%),' +
+      var bg = 'linear-gradient(160deg, ' + r.c[1] + '2e 0%, #1c0a0d 45%),' +
                'radial-gradient(110% 90% at 88% -10%, ' + r.c[0] + '55, transparent 55%),' +
-               'radial-gradient(80% 90% at -10% 110%, ' + r.c[2] + '33, transparent 60%), #150a09';
+               'radial-gradient(80% 90% at -10% 110%, ' + r.c[2] + '33, transparent 60%), #1c0a0d';
       return '' +
         '<article class="match" data-anim style="background:' + bg + '">' +
           '<div class="match__inner">' +
@@ -383,7 +383,7 @@
     var G = g();
     var list = famsFor(state.gender).map(function (k) {
       var F = FAMS[k];
-      var bg = 'linear-gradient(150deg, ' + F.c[1] + '1f 0%, #150a09 50%), #150a09';
+      var bg = 'linear-gradient(150deg, ' + F.c[1] + '1f 0%, #1c0a0d 50%), #1c0a0d';
       var blob = 'radial-gradient(circle, ' + F.c[0] + '2b, transparent 70%)';
       return '' +
         '<section class="family" data-anim style="background:' + bg + '">' +
