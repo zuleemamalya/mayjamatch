@@ -196,6 +196,24 @@ which is how the live site was finally checked. Still unreachable directly:
   a simulated one
 - `mayjaskin.com` — settle which platform hosts her site (question 7)
 
+## If a session can reach her site, check these
+
+Never done — `www.mayjaskin.com` has been DNS-blocked in every session so far.
+Worth a look the moment one can reach it:
+
+1. Does the shop list prices that now contradict the app? Triple Thickk is the
+   likely one: $35 on an old page, $30 in the till since her email.
+2. Does the site mention the 19 December event, and does it say anything about
+   it that the app does not?
+3. Is there already a mailing-list signup, and what does it ask for? That
+   changes how Sunday's import lands.
+4. Is the 2027 subscription box mentioned anywhere publicly yet?
+
+Instagram is a different matter. Allowing `instagram.com` will probably not be
+enough: it serves a login wall to anything that is not a logged-in browser, so
+expect a fetch to come back with a consent page rather than her posts.
+Screenshots remain the reliable way to see that account.
+
 ## Her website
 
 Still unknown — `mayjaskin.com` could not be reached to check. The only clue is
