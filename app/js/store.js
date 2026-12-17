@@ -17,6 +17,7 @@ window.MayjaStore = (function () {
 
   var QUEUE_KEY = 'mayja.queue';
   var DEVICE_KEY = D.DEVICE_KEY;
+  var CARD_KEY = 'mayja.card';
 
   /* ------------------------------------------------------------- storage */
 
@@ -114,10 +115,18 @@ window.MayjaStore = (function () {
     return null;
   }
 
+  /* Only one phone is signed into Madonna's Stripe. Offering a card on the
+   * other two would have a seller promise something they cannot take, with a
+   * customer already holding their purse out, so the lane is off unless the
+   * phone has been told it has Stripe (STAFF screen). */
+  function cardEnabled() { return lsGet(CARD_KEY, false) === true; }
+  function setCardEnabled(v) { lsSet(CARD_KEY, !!v); }
+
   /** Lanes to show at checkout, fast ones (amount pre-filled) first. */
   function lanes(amountCents) {
     return Object.keys(PAY)
       .filter(function (k) { return PAY[k].on; })
+      .filter(function (k) { return k !== 'stripe' || cardEnabled(); })
       .map(function (k) {
         return {
           k: k, label: PAY[k].label, handle: PAY[k].handle,
@@ -316,6 +325,7 @@ window.MayjaStore = (function () {
     recordOrder: recordOrder, recordContact: recordContact,
     flush: flush, pendingCount: pendingCount,
     deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
+    cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals
   };
 }());

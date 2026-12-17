@@ -82,7 +82,7 @@
 }
 
 /* ============================================================
-   Your Mayja Match — Mayja Skin × Afro+ Fest
+   Mayja Skin — Red Hot Holiday Scent Soirée
    Tokens
    ============================================================ */
 :root {
@@ -2445,3 +2445,36 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
   vertical-align: middle;
 }
+
+/* The signup modal is a form now, not just a code to scan. */
+.modal--tall { max-height: 88vh; overflow-y: auto; }
+
+.field__hint {
+  font-weight: 400;
+  letter-spacing: .06em;
+  color: var(--faint);
+  text-transform: none;
+}
+
+.join-or {
+  margin: 20px 0 12px;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.join-or::before,
+.join-or::after {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  margin: 0 10px;
+  vertical-align: middle;
+  background: rgba(var(--gold-rgb), .3);
+}
+
+/* Set once per phone, and only on the one that holds the card reader. */
+.optin--card { margin-top: 14px; }

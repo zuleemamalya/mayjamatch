@@ -1,6 +1,7 @@
 # Mayja Match
 
-The fragrance matcher Mayja Skin staff carry at the Afro+ Fest booth. Ask a
+The matcher and till Mayja Skin staff carry at the Red Hot Holiday Scent
+Soirée on 19 December. Ask a
 customer what they already wear, or run the 10-second vibe quiz, and hand back a
 ranked top three with a layering suggestion — then take payment without leaving
 the screen.
@@ -33,7 +34,7 @@ python3 -m http.server -d app 8000     # http://localhost:8000
 ```
 
 It makes **zero external requests** once loaded — fonts, imagery and every QR
-code are served from the repo, so it keeps working when festival wifi doesn't.
+code are served from the repo, so it keeps working when venue wifi doesn't.
 
 ## Deploying
 

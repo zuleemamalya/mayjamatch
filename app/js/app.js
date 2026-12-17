@@ -35,7 +35,7 @@
    * spelling both iOS and Android prefill from. */
   var TEL = '+14108419918';
   var TEL_DISPLAY = '410-841-9918';
-  var SMS_TEXT = 'Hey, new Mayja Skin fan here!';
+  var SMS_TEXT = "Hi Madonna! I'm at the Red Hot Holiday Soiree - please add me to the Mayja Skin list.";
   var SMS_HREF = 'sms:' + TEL + '?&body=' + encodeURIComponent(SMS_TEXT);
 
   /* The exact URLs Madonna's own Venmo and Zelle codes encode. They are
@@ -74,6 +74,11 @@
       name: '', email: '', phone: '', optIn: true, subInterest: false,
       saving: false, synced: false, lastOrder: null
     },
+
+    /* The standalone signup, for a guest who wants the list or the 2027
+     * subscription box without buying anything tonight. */
+    join: { name: '', email: '', phone: '', optIn: true, subInterest: false,
+            saving: false, done: false },
 
     /* Shown on the staff screen so a seller can see nothing is stranded. */
     pending: 0,
@@ -375,7 +380,7 @@
 
       '<section class="save-card" data-anim>' +
         '<h3>Save your match</h3>' +
-        '<p>Text us and we’ll send your top 3 plus festival-only deals.</p>' +
+        '<p>Text us and we’ll send your top 3 plus what’s new this season.</p>' +
         smsScan('sm') +
       '</section>' +
     '</main>';
@@ -517,6 +522,16 @@
         '</label>' +
         '<p class="tonight__hint">Naming the phone tags every sale from it, so ' +
           'Madonna can see which table did what afterwards.</p>' +
+
+        /* Only one phone is signed into Stripe. The others must not offer a
+         * card they cannot take. */
+        '<button class="optin optin--card" data-card-toggle aria-pressed="' + S.cardEnabled() + '">' +
+          '<span class="optin__box" aria-hidden="true">' + (S.cardEnabled() ? '&check;' : '') + '</span>' +
+          '<span class="optin__text">This phone is signed into Stripe' +
+            '<span class="optin__sub">Only tick this on the one phone that can take cards. ' +
+              'The Card option is hidden everywhere else.</span>' +
+          '</span>' +
+        '</button>' +
       '</section>' +
 
       // The lookup table leads: it is what staff reach for mid-conversation.
@@ -893,17 +908,72 @@
     '</nav>';
   }
 
+  /* Madonna presents the 2027 subscription box during the opening welcome, to
+   * the whole room. Plenty of people will want their name down before they
+   * have bought anything, or without buying at all, so this writes to the
+   * database on its own rather than riding on a sale. */
   function joinModal() {
+    var j = state.join;
+
+    if (j.done) {
+      return '' +
+      '<div class="scrim scrim--center" data-close="join">' +
+        '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="join-title">' +
+          '<button class="btn-close btn-close--sm" data-close="join" aria-label="Close">✕</button>' +
+          '<div class="done" style="border:0;background:none;padding:18px 0 6px">' +
+            '<div class="done__mark" aria-hidden="true">&check;</div>' +
+            '<h3 class="done__title" id="join-title">You\u2019re on the list</h3>' +
+            '<p class="done__sync">Madonna will be in touch. Enjoy the soir\u00e9e.</p>' +
+          '</div>' +
+          '<button class="btn-gold btn-wide" data-join-another>ADD SOMEONE ELSE</button>' +
+        '</div>' +
+      '</div>';
+    }
+
     return '' +
     '<div class="scrim scrim--center" data-close="join">' +
-      '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="join-title">' +
+      '<div class="modal modal--tall" role="dialog" aria-modal="true" aria-labelledby="join-title">' +
         '<div class="modal__head">' +
           '<img class="modal__ceo" src="' + IMG + 'ceo.png" alt="Madonna Campbell">' +
           '<button class="btn-close btn-close--sm" data-close="join" aria-label="Close">✕</button>' +
         '</div>' +
         '<h3 id="join-title">Join the Mayja list</h3>' +
-        '<p>New drops, festival-only deals, and your match saved for later.</p>' +
-        smsScan('lg') +
+        '<p>New drops, offers and first word on what\u2019s coming next.</p>' +
+
+        '<div class="capture" style="margin-top:14px">' +
+          '<label class="field">' +
+            '<span class="field__label">Name</span>' +
+            '<input class="field__input" id="join-name" type="text" autocomplete="name"' +
+              ' autocapitalize="words" value="' + esc(j.name) + '" placeholder="First name is fine">' +
+          '</label>' +
+          '<label class="field">' +
+            '<span class="field__label">Email</span>' +
+            '<input class="field__input" id="join-email" type="email" autocomplete="email"' +
+              ' autocapitalize="off" spellcheck="false" inputmode="email"' +
+              ' value="' + esc(j.email) + '" placeholder="name@email.com">' +
+          '</label>' +
+          '<label class="field">' +
+            '<span class="field__label">Phone <span class="field__hint">optional</span></span>' +
+            '<input class="field__input" id="join-phone" type="tel" autocomplete="tel"' +
+              ' inputmode="tel" value="' + esc(j.phone) + '" placeholder="410-555-0100">' +
+          '</label>' +
+          '<button class="optin" data-join-optin aria-pressed="' + j.optIn + '">' +
+            '<span class="optin__box" aria-hidden="true">' + (j.optIn ? '&check;' : '') + '</span>' +
+            '<span class="optin__text">Add me to the Mayja Skin list</span>' +
+          '</button>' +
+          '<button class="optin optin--sub" data-join-sub aria-pressed="' + j.subInterest + '">' +
+            '<span class="optin__box" aria-hidden="true">' + (j.subInterest ? '&check;' : '') + '</span>' +
+            '<span class="optin__text">Tell me about the 2027 subscription box' +
+              '<span class="optin__sub">Madonna writes to everyone on this list in January</span>' +
+            '</span>' +
+          '</button>' +
+        '</div>' +
+
+        '<button class="btn-gold btn-gold--lift btn-wide" style="margin-top:16px" data-join-save>' +
+          (j.saving ? 'SAVING&hellip;' : 'ADD ME \u2726') + '</button>' +
+
+        '<div class="join-or">or scan and text instead</div>' +
+        smsScan('sm') +
       '</div>' +
     '</div>';
   }
@@ -1075,6 +1145,28 @@
     });
   }
 
+  /* Needs something to reach them on, and at least one box ticked — otherwise
+   * there is nothing to send and no permission to send it. */
+  function saveJoin() {
+    var j = state.join;
+    if (j.saving) return;
+    var email = j.email.trim(), phone = j.phone.trim();
+    if (!email && !phone) {
+      var box = document.getElementById('join-email');
+      if (box) box.focus();
+      return;
+    }
+    if (!j.optIn && !j.subInterest) return;
+
+    set({ join: Object.assign({}, state.join, { saving: true }) });
+    S.recordContact({
+      name: j.name.trim(), email: email, phone: phone,
+      optIn: j.optIn, subInterest: j.subInterest, source: 'signup'
+    }).then(function () {
+      set({ join: Object.assign({}, state.join, { saving: false, done: true }) });
+    });
+  }
+
   function newSale() {
     S.clear();
     co({ step: 'cart', method: null, lastOrder: null, synced: false });
@@ -1117,6 +1209,24 @@
     if (e.target.closest('[data-clear]')) {
       S.clear();
       set({ checkout: Object.assign({}, state.checkout, { step: 'cart', method: null }) });
+      return;
+    }
+
+    if (e.target.closest('[data-join-optin]')) {
+      set({ join: Object.assign({}, state.join, { optIn: !state.join.optIn }) }); return;
+    }
+    if (e.target.closest('[data-join-sub]')) {
+      set({ join: Object.assign({}, state.join, { subInterest: !state.join.subInterest }) }); return;
+    }
+    if (e.target.closest('[data-join-save]')) { saveJoin(); return; }
+    if (e.target.closest('[data-join-another]')) {
+      set({ join: { name: '', email: '', phone: '', optIn: true, subInterest: false,
+                    saving: false, done: false } });
+      return;
+    }
+    if (e.target.closest('[data-card-toggle]')) {
+      S.setCardEnabled(!S.cardEnabled());
+      set({});
       return;
     }
 
@@ -1182,6 +1292,7 @@
   });
 
   var CAPTURE_FIELDS = { 'cap-name': 'name', 'cap-email': 'email', 'cap-phone': 'phone' };
+  var JOIN_FIELDS = { 'join-name': 'name', 'join-email': 'email', 'join-phone': 'phone' };
 
   root.addEventListener('input', function (e) {
     if (e.target.id === 'scent-search') {
@@ -1198,6 +1309,14 @@
       var patch = {};
       patch[field] = e.target.value;
       poke({ checkout: Object.assign({}, state.checkout, patch) });
+      return;
+    }
+
+    var jf = JOIN_FIELDS[e.target.id];
+    if (jf) {
+      var jp = {};
+      jp[jf] = e.target.value;
+      poke({ join: Object.assign({}, state.join, jp) });
       return;
     }
 

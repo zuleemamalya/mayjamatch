@@ -107,7 +107,8 @@ def build():
     import qrcode
     codes = [
         ('qr-instagram.png', 'https://www.instagram.com/mayjaskin/'),
-        ('qr-sms.png', 'SMSTO:+14108419918:Hey, new Mayja Skin fan here!'),
+        ('qr-sms.png', "SMSTO:+14108419918:Hi Madonna! I'm at the Red Hot Holiday "
+                        "Soiree - please add me to the Mayja Skin list."),
     ]
     for name, payload in codes:
         qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,

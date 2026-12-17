@@ -1,6 +1,7 @@
 # Your Mayja Match
 
-The Mayja Skin fragrance matcher for Afro+ Fest, built from the Claude Design
+The Mayja Skin matcher and till for the Red Hot Holiday Scent Soirée,
+built from the Claude Design
 prototype in `../project/Your Mayja Match.dc.html`.
 
 Staff walk the floor with this on a phone or tablet, ask a customer what they
@@ -21,7 +22,7 @@ Vercel, GitHub Pages, S3). Nothing is server-side.
 
 **It works with no signal.** Fonts, all imagery and every QR code are served
 from this folder — the app makes zero external requests once loaded. That
-matters at a festival where wifi is unreliable and someone is standing there
+matters at a venue where wifi is unreliable and someone is standing there
 waiting to pay. On the booth devices, load the page once on good wifi and add
 it to the home screen (`manifest.webmanifest` gives it an icon and full-screen
 chrome); the browser cache carries it through the day.
@@ -121,7 +122,7 @@ and re-run `tools/build-assets.py`. With no such file the build cuts out
 
 Scroll fade/zoom animations are always on. The only thing that suppresses them
 is the viewer's OS "reduce motion" accessibility setting, honoured in both
-`styles.css` and `observeAnims()` in `js/app.js`. Afro+ Fest branding is always
+`styles.css` and `observeAnims()` in `js/app.js`. Soirée branding is always
 shown.
 
 ## Lead capture
