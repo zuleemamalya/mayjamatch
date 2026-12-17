@@ -45,8 +45,10 @@
    * so scanning would silently do nothing. Tapping and scanning therefore
    * land in the same place. */
   var VENMO_URL = 'https://venmo.com/code?user_id=2634345269428224618&created=1788196625.238504';
-  var ZELLE_URL = 'https://enroll.zellepay.com/qr-codes?data=' +
-    'eyJuYW1lIjoiTUFET05OQSIsImFjdGlvbiI6InBheW1lbnQiLCJ0b2tlbiI6Im1hZG9ubmFjYW1wYmVsbDZAZ21haWwuY29tIn0=';
+  /* Her code as she sent it on 17 December. The token is her phone number
+   * now, not the gmail address the September code carried — that one would
+   * have sent people to a Zelle token she may no longer have registered. */
+  var ZELLE_URL = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiTUFET05OQSIsImFjdGlvbiI6InBheW1lbnQiLCJ0b2tlbiI6IjQxMDg0MTk5MTgifQ==';
 
   /* The OS accessibility setting is the only thing that suppresses motion. */
   var reducedMotion = window.matchMedia
@@ -69,7 +71,7 @@
      * to show the lane list or the chosen lane's code. */
     checkout: {
       step: 'cart', method: null,
-      name: '', email: '', phone: '', optIn: true,
+      name: '', email: '', phone: '', optIn: true, subInterest: false,
       saving: false, synced: false, lastOrder: null
     },
 
@@ -563,7 +565,9 @@
               '<div class="sell-item' + (qty ? ' is-on' : '') + '">' +
                 '<button class="sell-item__add" data-add="' + esc(p.id) + '"' +
                   ' aria-label="Add ' + esc(p.n) + ', ' + money(S.cents(p.p)) + '">' +
-                  '<span class="sell-item__n">' + esc(p.n) + '</span>' +
+                  '<span class="sell-item__n">' + esc(p.n) +
+                    (p.limit ? '<span class="sell-item__limit">only ' + p.limit + '</span>' : '') +
+                  '</span>' +
                   '<span class="sell-item__p">' + money(S.cents(p.p)) + '</span>' +
                 '</button>' +
                 (qty
@@ -606,9 +610,10 @@
 
       groups +
 
-      (D.PENDING.some(function (x) { return !x.on; })
-        ? '<p class="price-note">Advent calendar, holiday bundles and gift wrapping switch ' +
-          'on the moment Madonna sends her prices.</p>'
+      (D.GIFT_WRAP_FREE
+        ? '<p class="price-note">Gift wrapping and gift bags are complimentary with any ' +
+          'purchase. <span>More bundles are made up through the evening &mdash; ring those ' +
+          'up as the closest bundle and note the difference.</span></p>'
         : '') +
     '</main>';
   }
@@ -652,6 +657,9 @@
         '<div class="co-sum"><span>' + esc(TAX.label) + '</span><span>' + money(t.tax) + '</span></div>' +
         '<div class="co-sum co-sum--total"><span>Total</span><span>' + money(t.total) + '</span></div>' +
       '</section>' +
+      (D.GIFT_WRAP_FREE
+        ? '<div class="wrap-nudge">Gift wrapping and a gift bag are free &mdash; offer them.</div>'
+        : '') +
       '<div class="co-actions">' +
         '<button class="btn-ghost" data-clear>CLEAR</button>' +
         '<button class="btn-gold btn-gold--lift" data-co-step="pay">TAKE PAYMENT &rarr;</button>' +
@@ -699,6 +707,13 @@
         '</div>' +
         '<a class="tap-link tap-link--block" href="' + esc(url) + '">' +
           'Or open ' + esc(cfg.label) + ' on this phone</a>';
+    } else if (chosen === 'stripe') {
+      body = '' +
+        '<div class="pay-manual">' +
+          '<div class="pay-manual__big">' + money(t.total) + '</div>' +
+          '<div class="pay-manual__note">Take the card in Madonna&rsquo;s Stripe app and ' +
+            'key in the total above.</div>' +
+        '</div>';
     } else if (chosen === 'cash') {
       body = '<div class="pay-manual"><div class="pay-manual__big">' + money(t.total) + '</div>' +
              '<div class="pay-manual__note">Take cash and tap paid.</div></div>';
@@ -765,6 +780,14 @@
         '<button class="optin" data-optin aria-pressed="' + co.optIn + '">' +
           '<span class="optin__box" aria-hidden="true">' + (co.optIn ? '&check;' : '') + '</span>' +
           '<span class="optin__text">Happy to hear about new drops and offers</span>' +
+        '</button>' +
+        /* Madonna is launching the subscription box in 2027 and writes to
+         * everyone who ticks this in January. */
+        '<button class="optin optin--sub" data-subinterest aria-pressed="' + co.subInterest + '">' +
+          '<span class="optin__box" aria-hidden="true">' + (co.subInterest ? '&check;' : '') + '</span>' +
+          '<span class="optin__text">Tell me about the 2027 subscription box' +
+            '<span class="optin__sub">Madonna writes to everyone on this list in January</span>' +
+          '</span>' +
         '</button>' +
       '</div>' +
       '<div class="co-actions">' +
@@ -1038,13 +1061,14 @@
       name:  withDetails ? c.name.trim()  : '',
       email: withDetails ? c.email.trim() : '',
       phone: withDetails ? c.phone.trim() : '',
-      optIn: withDetails ? c.optIn : false
+      optIn: withDetails ? c.optIn : false,
+      subInterest: withDetails ? c.subInterest : false
     }).then(function (res) {
       set({
         pending: S.pendingCount(),
         checkout: Object.assign({}, state.checkout, {
           step: 'done', saving: false, synced: res.ok, lastOrder: res.order,
-          name: '', email: '', phone: '', optIn: true
+          name: '', email: '', phone: '', optIn: true, subInterest: false
         })
       });
       window.scrollTo(0, 0);
@@ -1103,6 +1127,8 @@
     if (el) { co({ method: el.getAttribute('data-method') }); return; }
 
     if (e.target.closest('[data-method-clear]')) { co({ method: null }); return; }
+
+    if (e.target.closest('[data-subinterest]')) { co({ subInterest: !state.checkout.subInterest }); return; }
 
     if (e.target.closest('[data-optin]')) { co({ optIn: !state.checkout.optIn }); return; }
 

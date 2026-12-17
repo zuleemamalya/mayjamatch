@@ -150,6 +150,7 @@ window.MayjaStore = (function () {
       customer_email: opts.email || null,
       customer_phone: opts.phone || null,
       marketing_opt_in: !!opts.optIn,
+      subscription_interest: !!opts.subInterest,
       items: t.lines.map(function (l) {
         return { id: l.id, n: l.n, qty: l.qty, unit: l.p };
       }),
@@ -241,7 +242,9 @@ window.MayjaStore = (function () {
     clear();
 
     var contact = null;
-    if (opts.optIn && (opts.email || opts.phone)) {
+    /* A guest who only wants the subscription news still belongs on the list,
+     * so either tick is enough to make a contact row. */
+    if ((opts.optIn || opts.subInterest) && (opts.email || opts.phone)) {
       contact = {
         client_contact_id: row.client_order_id + '-c',
         event: EVENT.id,
@@ -249,7 +252,8 @@ window.MayjaStore = (function () {
         email: opts.email || null,
         phone: opts.phone || null,
         source: 'purchase',
-        marketing_opt_in: true
+        marketing_opt_in: true,
+        subscription_interest: !!opts.subInterest
       };
     }
 
@@ -270,7 +274,8 @@ window.MayjaStore = (function () {
       email: opts.email || null,
       phone: opts.phone || null,
       source: opts.source || 'signup',
-      marketing_opt_in: true
+      marketing_opt_in: opts.optIn !== false,
+      subscription_interest: !!opts.subInterest
     };
     return send('contacts', contact);
   }

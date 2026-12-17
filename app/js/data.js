@@ -28,6 +28,22 @@ window.MAYJA = (function () {
   };
 
   var SCENTS = [
+    /* New since Afro Fest — Madonna's email, 17 December. The unisex three
+     * are listed under both her and him, because a unisex scent should turn up
+     * whichever way the customer is being shopped for. */
+    { id: 'floralust',     n: 'Floralust',             g: 'her', f: 'ff',     notes: 'Peony • Rose • Plum',                                                        mem: 'A whole bouquet dipped in fruit.',                                                                                                  tags: ['soft'] },
+    { id: 'feline',        n: 'Feline',                g: 'her', f: 'ff',     notes: 'Nectarine • Cherry • Saffron',                                                    mem: 'Soft fruit with claws — saffron and amber underneath.',                                                                               tags: ['sexy'] },
+    { id: 'goldjuniper',   n: 'Golden Juniper',        g: 'her', f: 'floral', notes: 'Juniper • Orange Blossom • Tuberose',                                             mem: 'Green and gold, like gin in a flower shop.',                                                                                        tags: ['different'] },
+    { id: 'midcookie',     n: 'Midnight Cookie',       g: 'her', f: 'warm',   notes: 'Marshmallow • Honeyed Milk • Vanilla Amber',                                       mem: 'Warm cookies at 2am. Nobody can walk past it.',                                                                                     tags: ['sexy'] },
+    { id: 'nightbloom',    n: 'Nightfall Bloom',       g: 'her', f: 'floral', notes: 'Black Cherry • Black Orchid • Patchouli',                                          mem: 'Dark florals with cherry on top. Grown and sexy.',                                                                                  tags: ['sexy'] },
+    { id: 'amberhours',    n: 'Amber After Hours',     g: 'her', f: 'warm',   notes: 'Cognac • Egyptian Vanilla • Tonka',                                                mem: 'The last drink of the night, in a bottle.',                                                                                         tags: ['sexy', 'expensive'], w: true },
+    { id: 'winterluxe',    n: 'Winter Luxe',           g: 'her', f: 'floral', notes: 'French Lavender • Sambac Jasmine • Bourbon Vanilla',                               mem: 'Expensive calm. Lavender that grew up.',                                                                                            tags: ['soft', 'expensive'], w: true },
+    { id: 'roseheat',      n: 'Rose Heat',             g: 'her', f: 'warm',   notes: 'Candied Orange • Cinnamon • Buttery Toffee',                                       mem: 'Christmas morning if Christmas were sexy.',                                                                                         tags: ['sexy'], w: true },
+    { id: 'crystalsnow',   n: 'Crystal Snow',          g: 'her', f: 'sweet',  notes: 'Italian Citrus • Marshmallow • Caramel Almond',                                    mem: 'Soft, bright and snowy — sweet without being heavy.',                                                                                tags: ['soft'], w: true },
+    { id: 'ghost',         n: 'Ghost',                 g: 'him', f: 'dark',   notes: 'Black Pepper • Smoky Suede • Sandalwood',                                          mem: 'There and not there. People ask what he is wearing.',                                                                               tags: ['sexy'] },
+    { id: 'nightbloom-h',  n: 'Nightfall Bloom',       g: 'him', f: 'rich',   notes: 'Black Cherry • Black Orchid • Patchouli',                                          mem: 'Dark florals with cherry on top. Works on anybody.',                                                                                tags: ['sexy'] },
+    { id: 'amberhours-h',  n: 'Amber After Hours',     g: 'him', f: 'gour',   notes: 'Cognac • Egyptian Vanilla • Tonka',                                                mem: 'The last drink of the night, in a bottle.',                                                                                         tags: ['sexy'], w: true },
+
     { id: 'sweetthang',    n: 'Sweet Thang',           g: 'her', f: 'sweet',  notes: 'Strawberry Fizz Candy • Amber',                                          mem: 'Strawberry candy with a sexy amber finish.',              line: 'If you like sweet and flirty, smell this!',                        tags: ['sweet'] },
     { id: 'bubbly',        n: 'Bubbly Mimosa',         g: 'her', f: 'sweet',  notes: 'Pink Rose • Sparkling Citrus • Cranberry',                               mem: 'Brunch, bubbles and pretty pink energy.',                                                                                           tags: ['soft'] },
     { id: 'fairytale',     n: 'Fairytale & Fantasy',   g: 'her', f: 'sweet',  notes: 'Pear • Watermelon • Musk',                                               mem: 'Juicy, dreamy and softly feminine.',                                                                                                tags: ['soft'] },
@@ -287,6 +303,15 @@ window.MAYJA = (function () {
    * thing after Madonna adds scents to this list. Prices are plain numbers so
    * the till never has to parse a dollar sign. */
   var PRODUCTS = [
+    /* Holiday-only, from Madonna's email of 17 December. The advent calendar
+     * is capped at four: `limit` is shown to the seller, not enforced, because
+     * a till that refuses a sale on a busy night is worse than one that warns. */
+    { id: 'advent',        n: 'Advent Calendar',                    p: 220, c: 'holiday', limit: 4 },
+    { id: 'bun-4frag-2bb', n: '4 Fragrances + two 4 oz Butters',     p: 80, c: 'holiday' },
+    { id: 'bun-2oz-bb',    n: '2 oz Fragrance + 8 oz Body Butter',   p: 60, c: 'holiday' },
+    { id: 'bun-8mini',     n: '8-Piece Mini Fragrance Collection',   p: 40, c: 'holiday' },
+    { id: 'bun-balm-1oz',  n: 'Body Balm + 1 oz Fragrance',          p: 30, c: 'holiday' },
+    { id: 'bun-4bb',       n: 'Four-Pack of 4 oz Body Butters',      p: 30, c: 'holiday' },
     { id: 'splash-sm',     n: 'Mayja Splash For Him/Her \u2014 Small', p: 30, c: 'fragrance' },
     { id: 'splash-lg',     n: 'Mayja Splash For Him/Her \u2014 Large', p: 50, c: 'fragrance' },
     { id: 'mix-4',         n: '4-Pack Mix Fragrance',               p: 75, c: 'fragrance' },
@@ -299,22 +324,15 @@ window.MAYJA = (function () {
     { id: 'slick-stick',   n: 'Lux Slick Skin Stick',               p: 10, c: 'skin' },
     { id: 'orchid-pear',   n: 'Lux Orchid & Pear Potion',           p: 8,  c: 'skin' },
     { id: 'scalp-food',    n: 'Exquisite Scalp Food',               p: 35, c: 'hair' },
-    { id: 'triple-thickk', n: 'Triple Thickk Butter 8 oz',          p: 35, c: 'hair' },
+    { id: 'triple-thickk', n: 'Triple Thickk Butter 8 oz',          p: 30, c: 'hair' },
     { id: 'beard-combo',   n: 'Men\u2019s Beard Balm & Oil Combo',   p: 45, c: 'hair' },
     { id: 'deodorizer',    n: 'Deodorizer Spray',                   p: 15, c: 'extra' },
     { id: 'fan',           n: 'Hello Summer Fan',                   p: 15, c: 'extra' }
   ];
 
-  /* Waiting on Madonna \u2014 questions 2, 3 and 5 of the PDF. To switch one on:
-   * set `p` to the price and `on` to true. It appears in the SELL grid on the
-   * next load, and nothing else needs touching. */
-  var PENDING = [
-    { id: 'advent',      n: 'Advent Calendar',        p: 0, c: 'holiday', on: false },
-    { id: 'bundle-main', n: 'Holiday Bundle',         p: 0, c: 'holiday', on: false },
-    { id: 'gift-wrap',   n: 'Gift Wrapping',          p: 0, c: 'holiday', on: false }
-  ];
-
-  PENDING.forEach(function (x) { if (x.on && x.p > 0) PRODUCTS.push(x); });
+  /* Gift wrapping and gift bags are complimentary with any purchase — her
+   * words. Not a line on the bill, so it is a prompt to the seller instead. */
+  var GIFT_WRAP_FREE = true;
 
   var CATS = [
     { k: 'holiday',   label: 'Holiday' },
@@ -340,12 +358,12 @@ window.MAYJA = (function () {
    *
    * Zelle cannot carry an amount in a link, by design. It stays manual. */
   var PAY = {
-    venmo:   { on: true,  label: 'Venmo',    handle: 'Madonna-Campbell', prefill: true },
-    cashapp: { on: false, label: 'Cash App', handle: '',                 prefill: true },
-    paypal:  { on: false, label: 'PayPal',   handle: '',                 prefill: true },
-    zelle:   { on: true,  label: 'Zelle',    handle: '410-841-9918',     prefill: false },
-    cash:    { on: true,  label: 'Cash',     handle: '',                 prefill: false }
+    venmo:  { on: true, label: 'Venmo',  handle: 'Madonna-Campbell', prefill: true },
+    zelle:  { on: true, label: 'Zelle',  handle: '410-841-9918',     prefill: false },
+    stripe: { on: true, label: 'Card',   handle: '',                 prefill: false },
+    cash:   { on: true, label: 'Cash',   handle: '',                 prefill: false }
   };
+;
 
   /* Set once per phone on the STAFF screen, so Madonna can tell her teams
    * apart in the export afterwards. Sales are not attributed per seller \u2014
@@ -375,7 +393,7 @@ window.MAYJA = (function () {
     EVENT: EVENT,
     TAX: TAX,
     PRODUCTS: PRODUCTS,
-    PENDING: PENDING,
+    GIFT_WRAP_FREE: GIFT_WRAP_FREE,
     CATS: CATS,
     byProduct: byProduct,
     PAY: PAY,
