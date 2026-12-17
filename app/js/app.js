@@ -50,6 +50,25 @@
    * have sent people to a Zelle token she may no longer have registered. */
   var ZELLE_URL = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiTUFET05OQSIsImFjdGlvbiI6InBheW1lbnQiLCJ0b2tlbiI6IjQxMDg0MTk5MTgifQ==';
 
+  /* Android can launch an app by package name straight from a web page, with
+   * no cooperation from its developer. iOS cannot: it needs a custom scheme or
+   * universal link that the app itself registers, and GoDaddy publishes
+   * neither. So this button exists on Android only.
+   *
+   * It opens GoDaddy Commerce. It cannot carry the amount \u2014 there is no
+   * documented deep link that takes one \u2014 so the seller still keys in the
+   * total. It saves hunting for the icon, nothing more.
+   *
+   * Package name is from third-party APK mirrors, not from GoDaddy, so treat
+   * it as unconfirmed: if it is wrong the link falls through to the Play Store
+   * listing rather than failing silently. */
+  var GD_PACKAGE = 'com.godaddy.gx.go';
+  var GD_STORE = 'https://play.google.com/store/apps/details?id=' + GD_PACKAGE;
+  var GD_INTENT = 'intent://#Intent;package=' + GD_PACKAGE +
+                  ';S.browser_fallback_url=' + encodeURIComponent(GD_STORE) + ';end';
+
+  var isAndroid = /android/i.test(navigator.userAgent || '');
+
   /* The OS accessibility setting is the only thing that suppresses motion. */
   var reducedMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -743,7 +762,11 @@
           '<div class="pay-manual__big">' + money(t.total) + '</div>' +
           '<div class="pay-manual__note">Open <strong>GoDaddy Commerce</strong> on this ' +
             'phone, key in the total above, and tap their card on the back.</div>' +
-        '</div>';
+        '</div>' +
+        (isAndroid
+          ? '<a class="tap-link tap-link--block" href="' + GD_INTENT + '">' +
+              'OPEN GODADDY COMMERCE</a>'
+          : '');
     } else if (chosen === 'cash') {
       body = '<div class="pay-manual"><div class="pay-manual__big">' + money(t.total) + '</div>' +
              '<div class="pay-manual__note">Take cash and tap paid.</div></div>';
