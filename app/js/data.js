@@ -303,6 +303,9 @@ window.MAYJA = (function () {
    * thing after Madonna adds scents to this list. Prices are plain numbers so
    * the till never has to parse a dollar sign. */
   var PRODUCTS = [
+    /* Lux Splash comes in her, him and unisex scents, so the line itself is
+     * not gendered \u2014 the scent is. Which is why the old
+     * "Mayja Splash For Him/Her" was wrong twice over. */
     /* Holiday-only, from Madonna's email of 17 December. The advent calendar
      * is capped at four: `limit` is shown to the seller, not enforced, because
      * a till that refuses a sale on a busy night is worse than one that warns. */
@@ -312,8 +315,8 @@ window.MAYJA = (function () {
     { id: 'bun-8mini',     n: '8-Piece Mini Fragrance Collection',   p: 40, c: 'holiday' },
     { id: 'bun-balm-1oz',  n: 'Body Balm + 1 oz Fragrance',          p: 30, c: 'holiday' },
     { id: 'bun-4bb',       n: 'Four-Pack of 4 oz Body Butters',      p: 30, c: 'holiday' },
-    { id: 'splash-sm',     n: 'Mayja Splash For Him/Her \u2014 Small', p: 30, c: 'fragrance' },
-    { id: 'splash-lg',     n: 'Mayja Splash For Him/Her \u2014 Large', p: 50, c: 'fragrance' },
+    { id: 'splash-sm',     n: 'Lux Splash \u2014 Small',                p: 30, c: 'fragrance' },
+    { id: 'splash-lg',     n: 'Lux Splash \u2014 Large',                p: 50, c: 'fragrance' },
     { id: 'mix-4',         n: '4-Pack Mix Fragrance',               p: 75, c: 'fragrance' },
     { id: 'roll-on',       n: 'Lux Oil Roll On',                    p: 20, c: 'fragrance' },
     { id: 'body-oil',      n: 'Lux Body Oil',                       p: 40, c: 'fragrance' },

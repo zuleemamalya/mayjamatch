@@ -117,11 +117,11 @@ box('ON TOP OF EVERY PRICE', [
     '\u2014 is sold at the Splash prices above: $30 small, $50 large.',
 ])
 
-box('TWO THAT SOUND ALIKE \u2014 CHECK BEFORE YOU RING', [
+box('CHECK BEFORE YOU RING', [
     'A "four-pack" is two different things. 4-Pack Mix Fragrance is $75. '
     '4 Fragrances + two 4 oz Butters is $80. Ask which one they mean.',
-    'Madonna\u2019s email calls the sprays "Lux Splash"; the app calls them '
-    '"Mayja Splash For Him/Her". Same product, same price.',
+    'Lux Splash comes in her, him and unisex scents at the same price. The '
+    'size is what changes the figure, not who it is for.',
 ])
 
 c.setStrokeColorRGB(*RULE); c.setLineWidth(0.5)
