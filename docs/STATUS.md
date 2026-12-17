@@ -111,10 +111,21 @@ payload and decoded back to confirm it matches byte for byte. Venmo differed
 only in the timestamp on the image — same `user_id`, and the app builds its own
 Venmo link with the amount anyway.
 
-- **Payment:** Stripe, Zelle, Venmo. No Square. Cash App and PayPal removed
-  entirely rather than left off, since she does not have them. Stripe is a
-  manual lane showing the figure to key into her card app; tap-to-pay through
-  Stripe is to be tested later. Three sellers.
+- **Payment (settled 17 Dec):** Zelle, Venmo, Cash and **GoDaddy Tap to Pay**.
+  No Square, no Stripe, no Cash App, no PayPal — all removed rather than left
+  switched off. GoDaddy is the processor behind her website, so card takings
+  land in the same account as her online orders. Three sellers.
+
+  Tap to Pay cannot run inside this app: it needs Apple's and Google's secure
+  hardware, which a web page cannot reach. The seller reads the total off the
+  screen, keys it into the **GoDaddy Commerce app**, taps the card, then comes
+  back and hits PAID. The STAFF screen has a per-phone toggle, so the lane only
+  appears on phones with that app signed in.
+
+  No public deep link prefills an amount in the Commerce app. GoDaddy's Pay
+  Links API is the route to removing that typing step — create a link for the
+  exact amount, show it as a QR — but it needs a server holding her key, so it
+  is a January job, not a pre-event one.
 - **Tax:** 6% Maryland on top of listed prices. Already correct.
 - **Gift wrap and bags:** free with purchase, so a prompt to the seller rather
   than a line on the bill.
