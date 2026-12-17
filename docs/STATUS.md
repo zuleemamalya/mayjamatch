@@ -76,18 +76,17 @@ settling which name guests should see.
 
 Three things in that brief the app has never been told about:
 
-**Guest check-in.** "Greet guests and check in by name using the searchable app
-once distributed. Confirm the correct record, mark arrival once and escalate
-duplicates or unlisted guests to Ehi." The app has no guest list, no search by
-name and no arrival marking. Confirmed with Zuleema that this *is* meant to be
-this app. **Tickets were sold through mayjaskin.com and are believed sold out**,
-so the list lives in whatever platform runs that checkout — still unidentified.
+**Guest check-in — dropped. Do not build it.** The brief describes greeting
+guests "by name using the searchable app", and this was briefly started: a
+`guests` and `arrivals` schema went into Supabase on 17 December. Zuleema then
+called it off before any app code was written, and the tables and their
+`door_totals` function were dropped the same day.
 
-Plan: export the buyers to CSV and import them, rather than integrating live
-with the ticketing platform. A static list in the database cannot fail at the
-door; an integration can, and there is no time to test one. The brief already
-assumes a printed backup sorted by last name, so a fixed list is the expected
-shape. Add a walk-up path for Ehi's "unlisted guests".
+Nothing remains of it. `orders` and `contacts` are the only tables, both still
+insert-only with no read policy of any kind. If check-in comes back, note the
+reason it was awkward: door search wants the guest list readable, and the app's
+key is public, so that table would have carried the only readable rows in the
+database.
 
 **Two products not in the till.** The winter collection goes on sale at 6:00 PM
 after the model presents it, and the 2027 subscription is presented at 6:30.
