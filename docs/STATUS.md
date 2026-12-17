@@ -120,7 +120,19 @@ Venmo link with the amount anyway.
   hardware, which a web page cannot reach. The seller reads the total off the
   screen, keys it into the **GoDaddy Commerce app**, taps the card, then comes
   back and hits PAID. The STAFF screen has a per-phone toggle, so the lane only
-  appears on phones with that app signed in.
+  appears on phones with that app signed in; when it is off the checkout says
+  so and links straight to the toggle.
+
+  **The sellers are all on iPhones**, so the total is tap-to-copy: one tap puts
+  `318.00` on the clipboard to paste rather than retype. $318.00 keyed as
+  $31.80 is the mistake nobody catches until the books are short. The same
+  applies on the Zelle screen, where the customer types the figure.
+
+  There is an **Android-only** button that launches GoDaddy Commerce by package
+  name (`com.godaddy.gx.go`) through an `intent://` URL. It will never appear
+  on this team's phones. iOS cannot do it at all: it needs a scheme the app
+  registers, and GoDaddy publishes none. The package name came from APK
+  mirrors, not GoDaddy, so the link falls back to the Play Store listing.
 
   No public deep link prefills an amount in the Commerce app. GoDaddy's Pay
   Links API is the route to removing that typing step — create a link for the

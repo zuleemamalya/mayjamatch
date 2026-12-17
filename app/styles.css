@@ -2499,3 +2499,30 @@ img { display: block; max-width: 100%; }
 
 .lane-hint strong { color: var(--gold-lt); }
 .lane-hint:hover { border-color: var(--gold); }
+
+/* The seller retypes this figure into another app, so it is a button. */
+.pay-manual__copy {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold-lt);
+  font-family: var(--display);
+}
+
+.pay-manual__copyhint {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  transition: color .15s ease;
+}
+
+.pay-manual__copy.is-copied .pay-manual__copyhint { color: var(--gold); }
+.pay-manual__copy:active { transform: scale(.98); }

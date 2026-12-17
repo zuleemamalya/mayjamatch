@@ -757,9 +757,15 @@
         '<a class="tap-link tap-link--block" href="' + esc(url) + '">' +
           'Or open ' + esc(cfg.label) + ' on this phone</a>';
     } else if (chosen === 'card') {
+      /* The seller retypes this figure into another app. $318.00 keyed as
+       * $31.80 is the easy mistake, and nobody notices until the books are
+       * short, so the number is tappable: one tap copies it to paste. */
       body = '' +
         '<div class="pay-manual">' +
-          '<div class="pay-manual__big">' + money(t.total) + '</div>' +
+          '<button class="pay-manual__big pay-manual__copy" data-copy="' + S.decimal(t.total) + '">' +
+            money(t.total) +
+            '<span class="pay-manual__copyhint">tap to copy</span>' +
+          '</button>' +
           '<div class="pay-manual__note">Open <strong>GoDaddy Commerce</strong> on this ' +
             'phone, key in the total above, and tap their card on the back.</div>' +
         '</div>' +
@@ -771,6 +777,8 @@
       body = '<div class="pay-manual"><div class="pay-manual__big">' + money(t.total) + '</div>' +
              '<div class="pay-manual__note">Take cash and tap paid.</div></div>';
     } else if (chosen === 'zelle') {
+      /* Same risk on Zelle: her code cannot carry the amount, so the customer
+       * is told a figure and types it themselves. */
       /* Zelle refuses to carry an amount in a link, so her code can only open
        * Zelle on the right person. The figure to type sits beside it. */
       body = '' +
@@ -782,7 +790,10 @@
             'amount from a code.</div>' +
         '</div>' +
         '<div class="pay-manual" style="margin-top:12px">' +
-          '<div class="pay-manual__big">' + money(t.total) + '</div>' +
+          '<button class="pay-manual__big pay-manual__copy" data-copy="' + S.decimal(t.total) + '">' +
+            money(t.total) +
+            '<span class="pay-manual__copyhint">tap to copy</span>' +
+          '</button>' +
           '<div class="pay-manual__note">Or send by hand to <strong>' +
             esc(cfg.handle) + '</strong>.</div>' +
         '</div>';
@@ -1205,6 +1216,32 @@
     });
   }
 
+  /* Copy the figure, and say so on the button itself. Clipboard access can be
+   * refused (an insecure origin, an older browser, a locked-down phone), so a
+   * failure says to type it rather than pretending it worked. */
+  function copyAmount(btn, value) {
+    var hint = btn.querySelector('.pay-manual__copyhint');
+    var done = function (ok) {
+      if (!hint) return;
+      hint.textContent = ok ? 'copied' : 'type it in';
+      btn.classList.toggle('is-copied', ok);
+      setTimeout(function () {
+        if (!hint.isConnected) return;
+        hint.textContent = 'tap to copy';
+        btn.classList.remove('is-copied');
+      }, 1800);
+    };
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(function () { done(true); },
+                                                  function () { done(false); });
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    done(false);
+  }
+
   function newSale() {
     S.clear();
     co({ step: 'cart', method: null, lastOrder: null, synced: false });
@@ -1262,6 +1299,12 @@
                     saving: false, done: false } });
       return;
     }
+    el = e.target.closest('[data-copy]');
+    if (el) {
+      copyAmount(el, el.getAttribute('data-copy'));
+      return;
+    }
+
     if (e.target.closest('[data-card-toggle]')) {
       S.setCardEnabled(!S.cardEnabled());
       set({});
