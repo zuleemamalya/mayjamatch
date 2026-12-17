@@ -16,6 +16,7 @@ window.MayjaStore = (function () {
       PAY = D.PAY, EVENT = D.EVENT, SUPABASE = D.SUPABASE;
 
   var QUEUE_KEY = 'mayja.queue';
+  var CART_KEY = 'mayja.cart';
   var DEVICE_KEY = D.DEVICE_KEY;
   var CARD_KEY = 'mayja.card';
 
@@ -55,15 +56,24 @@ window.MayjaStore = (function () {
 
   /* ---------------------------------------------------------------- cart */
 
-  var cart = {};   // product id -> qty
+  /* The basket survives the app being closed, because the Tap to Pay flow
+   * requires leaving it: the seller rings up, switches to GoDaddy Commerce,
+   * takes the card and comes back. iOS discards backgrounded tabs under
+   * memory pressure, and an in-memory basket would be empty on return --
+   * money taken, sale unrecorded, and nobody any the wiser until the books
+   * are counted. So every change is written down. */
+  var cart = lsGet(CART_KEY, {}) || {};
+
+  function saveCart() { lsSet(CART_KEY, cart); }
 
   function add(id, delta) {
     if (!byProduct[id]) return;
     var qty = (cart[id] || 0) + delta;
     if (qty > 0) cart[id] = qty; else delete cart[id];
+    saveCart();
   }
 
-  function clear() { cart = {}; }
+  function clear() { cart = {}; saveCart(); }
 
   function lines() {
     return PRODUCTS.filter(function (p) { return cart[p.id]; }).map(function (p) {

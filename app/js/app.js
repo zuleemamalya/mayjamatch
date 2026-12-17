@@ -75,6 +75,44 @@
 
   /* ---------------------------------------------------------------- state */
 
+  var CHECKOUT_KEY = 'mayja.checkout';
+
+  function blankCheckout() {
+    return {
+      step: 'cart', method: null,
+      name: '', email: '', phone: '', optIn: true, subInterest: false,
+      saving: false, synced: false, lastOrder: null
+    };
+  }
+
+  /* A finished sale is not worth coming back to — that confirmation belongs to
+   * a customer who has already walked away — so `done` restores as a fresh
+   * basket. Everything earlier in the flow is restored where it was. */
+  function restoreCheckout() {
+    var blank = blankCheckout();
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(CHECKOUT_KEY) || 'null');
+      if (!saved || saved.step === 'done') return blank;
+      return {
+        step: saved.step || 'cart',
+        method: saved.method || null,
+        name: saved.name || '', email: saved.email || '', phone: saved.phone || '',
+        optIn: saved.optIn !== false,
+        subInterest: !!saved.subInterest,
+        saving: false, synced: false, lastOrder: null
+      };
+    } catch (e) { return blank; }
+  }
+
+  function saveCheckout(c) {
+    try {
+      window.localStorage.setItem(CHECKOUT_KEY, JSON.stringify({
+        step: c.step, method: c.method, name: c.name, email: c.email,
+        phone: c.phone, optIn: c.optIn, subInterest: c.subInterest
+      }));
+    } catch (e) { /* a till that cannot remember is still a till */ }
+  }
+
   var state = {
     screen: 'home',
     gender: 'her',
@@ -87,12 +125,12 @@
 
     /* The checkout walks forward through cart -> pay -> capture -> done.
      * `method` is null until a lane is picked, so the pay step knows whether
-     * to show the lane list or the chosen lane's code. */
-    checkout: {
-      step: 'cart', method: null,
-      name: '', email: '', phone: '', optIn: true, subInterest: false,
-      saving: false, synced: false, lastOrder: null
-    },
+     * to show the lane list or the chosen lane's code.
+     *
+     * Restored from the phone, because Tap to Pay sends the seller out of this
+     * app and back: they should return to the screen they left, with the
+     * amount still on it, not to an empty basket. */
+    checkout: restoreCheckout(),
 
     /* The standalone signup, for a guest who wants the list or the 2027
      * subscription box without buying anything tonight. */
@@ -1081,6 +1119,9 @@
 
   function set(patch, opts) {
     Object.keys(patch).forEach(function (k) { state[k] = patch[k]; });
+    /* Includes silent updates: the capture fields are typed through poke(),
+     * and a half-typed email should survive the seller switching apps too. */
+    if (patch.checkout) saveCheckout(state.checkout);
     if (!opts || !opts.silent) render();
   }
 
