@@ -359,13 +359,20 @@ window.MAYJA = (function () {
    * a seller mid-queue.
    *
    * Zelle cannot carry an amount in a link, by design, so it shows her code
-   * beside the figure to type. Stripe is her card app: the seller reads the
-   * total off the screen and keys it in. */
+   * beside the figure to type.
+   *
+   * Card is GoDaddy Tap to Pay: the seller reads the total off this screen and
+   * taps the customer's card on the phone, in the GoDaddy Commerce app. That
+   * is her website's processor too, so the night's card takings land in the
+   * same account as her online orders.
+   *
+   * The stored value stays the generic 'card'. The label is what a seller
+   * reads; the record should still make sense if she ever changes processor. */
   var PAY = {
-    venmo:  { on: true, label: 'Venmo',  handle: 'Madonna-Campbell', prefill: true },
-    zelle:  { on: true, label: 'Zelle',  handle: '410-841-9918',     prefill: false },
-    stripe: { on: true, label: 'Card',   handle: '',                 prefill: false },
-    cash:   { on: true, label: 'Cash',   handle: '',                 prefill: false }
+    venmo: { on: true, label: 'Venmo', handle: 'Madonna-Campbell', prefill: true },
+    zelle: { on: true, label: 'Zelle', handle: '410-841-9918',     prefill: false },
+    card:  { on: true, label: 'Tap to Pay', handle: 'GoDaddy',     prefill: false },
+    cash:  { on: true, label: 'Cash',  handle: '',                 prefill: false }
   };
 
   /* Set once per phone on the STAFF screen, so Madonna can tell her teams

@@ -115,10 +115,10 @@ window.MayjaStore = (function () {
     return null;
   }
 
-  /* Only one phone is signed into Madonna's Stripe. Offering a card on the
-   * other two would have a seller promise something they cannot take, with a
-   * customer already holding their purse out, so the lane is off unless the
-   * phone has been told it has Stripe (STAFF screen). */
+  /* Not every phone can take a card. Offering one on a phone with no card app
+   * signed in would have a seller promise something they cannot do, with a
+   * customer already holding their purse out, so the lane stays off until the
+   * phone is marked on the STAFF screen. */
   function cardEnabled() { return lsGet(CARD_KEY, false) === true; }
   function setCardEnabled(v) { lsSet(CARD_KEY, !!v); }
 
@@ -126,7 +126,7 @@ window.MayjaStore = (function () {
   function lanes(amountCents) {
     return Object.keys(PAY)
       .filter(function (k) { return PAY[k].on; })
-      .filter(function (k) { return k !== 'stripe' || cardEnabled(); })
+      .filter(function (k) { return k !== 'card' || cardEnabled(); })
       .map(function (k) {
         return {
           k: k, label: PAY[k].label, handle: PAY[k].handle,

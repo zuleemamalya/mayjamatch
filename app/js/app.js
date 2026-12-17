@@ -527,9 +527,9 @@
          * card they cannot take. */
         '<button class="optin optin--card" data-card-toggle aria-pressed="' + S.cardEnabled() + '">' +
           '<span class="optin__box" aria-hidden="true">' + (S.cardEnabled() ? '&check;' : '') + '</span>' +
-          '<span class="optin__text">This phone is signed into Stripe' +
-            '<span class="optin__sub">Only tick this on the one phone that can take cards. ' +
-              'The Card option is hidden everywhere else.</span>' +
+          '<span class="optin__text">GoDaddy Commerce is signed in here' +
+            '<span class="optin__sub">Tick this only on phones with the GoDaddy Commerce ' +
+              'app signed in. Tap to Pay stays hidden everywhere else.</span>' +
           '</span>' +
         '</button>' +
       '</section>' +
@@ -722,12 +722,12 @@
         '</div>' +
         '<a class="tap-link tap-link--block" href="' + esc(url) + '">' +
           'Or open ' + esc(cfg.label) + ' on this phone</a>';
-    } else if (chosen === 'stripe') {
+    } else if (chosen === 'card') {
       body = '' +
         '<div class="pay-manual">' +
           '<div class="pay-manual__big">' + money(t.total) + '</div>' +
-          '<div class="pay-manual__note">Take the card in Madonna&rsquo;s Stripe app and ' +
-            'key in the total above.</div>' +
+          '<div class="pay-manual__note">Open <strong>GoDaddy Commerce</strong> on this ' +
+            'phone, key in the total above, and tap their card on the back.</div>' +
         '</div>';
     } else if (chosen === 'cash') {
       body = '<div class="pay-manual"><div class="pay-manual__big">' + money(t.total) + '</div>' +
