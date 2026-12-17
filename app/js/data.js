@@ -349,21 +349,22 @@ window.MAYJA = (function () {
    *
    * `prefill` means the amount can be written into the code, so the customer
    * scans and the figure is already there \u2014 no typing, no mistakes, no
-   * "wait, how much was it again". Those are the fast lanes.
+   * "wait, how much was it again". Venmo is the only lane that can do that.
    *
-   * Venmo works today because we have Madonna\u2019s handle. Cash App and PayPal
-   * are built and switched off only because we are still waiting on her
-   * $cashtag and paypal.me link (question 6). Fill in `handle` and set
-   * `on: true` and they light up \u2014 no other change needed.
+   * Madonna confirmed on 17 December: Stripe, Zelle and Venmo, no Square.
+   * Cash App and PayPal were removed rather than left switched off, because
+   * she does not have them \u2014 an unused lane is one more thing to explain to
+   * a seller mid-queue.
    *
-   * Zelle cannot carry an amount in a link, by design. It stays manual. */
+   * Zelle cannot carry an amount in a link, by design, so it shows her code
+   * beside the figure to type. Stripe is her card app: the seller reads the
+   * total off the screen and keys it in. */
   var PAY = {
     venmo:  { on: true, label: 'Venmo',  handle: 'Madonna-Campbell', prefill: true },
     zelle:  { on: true, label: 'Zelle',  handle: '410-841-9918',     prefill: false },
     stripe: { on: true, label: 'Card',   handle: '',                 prefill: false },
     cash:   { on: true, label: 'Cash',   handle: '',                 prefill: false }
   };
-;
 
   /* Set once per phone on the STAFF screen, so Madonna can tell her teams
    * apart in the export afterwards. Sales are not attributed per seller \u2014

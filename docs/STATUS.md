@@ -99,21 +99,45 @@ Mimosa, Miami Heat, Amber Fluff) are all already in the catalogue.
 
 The outstanding questions are gathered in `docs/Madonna-Call-Script.pdf`.
 
-## Waiting on Madonna
+## Madonna's answers — in, as of 17 December
 
-All four are in `docs/Mayja-Soiree-Questions.pdf`, emailed 16 December
-(and again 17 December, correcting a wrong weekday in the first).
+Her email of 17 December, applied in full. Nothing is outstanding from her.
 
-| # | Needed | Where it goes |
-|---|--------|---------------|
-| 6 | Cash App `$cashtag` | `PAY.cashapp.handle`, set `on: true` |
-| 6 | PayPal.me link | `PAY.paypal.handle`, set `on: true` |
-| 6 | Square / Stripe yes-no | changes what else gets built |
-| 2,3,5 | Advent calendar, bundle and gift-wrap prices | `PENDING` in `data.js`, set `p` and `on: true` |
+**She attached her current payment codes, and the Zelle one had drifted.** The
+September code carried `madonnacampbell6@gmail.com`; her Zelle token is her
+phone number now. Had that address been de-registered, every Zelle scan on the
+night would have gone nowhere. The shipped code was regenerated from her
+payload and decoded back to confirm it matches byte for byte. Venmo differed
+only in the timestamp on the image — same `user_id`, and the app builds its own
+Venmo link with the amount anyway.
 
-Each is a one-line change. Nothing else needs touching.
+- **Payment:** Stripe, Zelle, Venmo. No Square. Cash App and PayPal removed
+  entirely rather than left off, since she does not have them. Stripe is a
+  manual lane showing the figure to key into her card app; tap-to-pay through
+  Stripe is to be tested later. Three sellers.
+- **Tax:** 6% Maryland on top of listed prices. Already correct.
+- **Gift wrap and bags:** free with purchase, so a prompt to the seller rather
+  than a line on the bill.
+- **Advent calendar:** $220, only 4 in stock, shown on the button.
+- **Bundles:** five, at her prices.
+- **Price change:** Triple Thickk 8 oz down to $30. Everything else unchanged.
+- **Ten new scents** with her notes, the winter collection flagged `w: true`.
+  The three unisex ones are listed under both her and him.
+- **Subscription box:** guests can register interest; it rides on both the
+  order and the contact row, so January's list comes out of the same export.
+- **Her site is GoDaddy and she manages it herself.** That is where the
+  contacts need to end up after the night.
 
-Zelle is deliberately manual: it cannot carry an amount in a link, by design.
+## Still open, and small
+
+Not from Madonna, and none of it blocks Saturday:
+
+- What guests should see the event called. Her brief says six-year anniversary
+  and "Holiday scent experience"; the app says Red Hot Holiday Scent Soirée.
+- Whether a customer gets a receipt, and in what form.
+- Whether the raffle needs anything from the app.
+- Whether sales should be tagged per station (the device label does this; it
+  takes ten seconds per phone on the STAFF screen).
 
 ## Infrastructure, and what is blocked
 
