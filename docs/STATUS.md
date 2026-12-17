@@ -59,16 +59,14 @@ all four scripts including `js/vendor/qrcode.js` and `js/store.js`. Fetched
 `js/store.js` too and it is the current source, `event_key` RPC parameter and
 409 handling included.
 
-## Still not verified
+## Confirmed on a real phone — 17 December
 
-**Nobody has opened it on a real phone, signed out.** Two things only a human
-can settle:
+Zuleema opened `https://mayja-match.vercel.app` signed out: **the app loaded**,
+and **scanning the Venmo code opened Venmo with the amount already filled in**.
 
-1. Open the URL in a **private window** and confirm the app renders rather than
-   a Vercel login.
-2. **Scan the Venmo code with a second phone** and confirm Venmo opens with the
-   amount already filled in. Decoding proves the code is correct; only a real
-   camera proves the whole chain.
+That closes the last link in the chain. Everything from tapping a product to a
+customer seeing the right figure in Venmo has now been exercised end to end, on
+real hardware, by a person — not inferred.
 
 ## Waiting on Madonna
 
