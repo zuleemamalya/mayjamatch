@@ -529,6 +529,107 @@ window.MAYJA = (function () {
   };
 
 
+
+  /* ------------------------------------------------------- table talk
+   *
+   * Madonna wants something for the guests to do between the welcome and the
+   * shopping: cards you tap through at a table to get people talking. It is a
+   * game, and it is also the softest sell in the building — a woman
+   * telling the table which scent gets her the most compliments is doing the
+   * work no associate can do for her.
+   *
+   * Two rules held throughout:
+   *
+   * 1. Nothing assumes she already buys Mayja Skin. A newcomer who gets
+   *    handed the phone should have something to say, so the brand questions
+   *    are written with a door for her ("… or which one are you here to
+   *    try"). Nobody should feel caught out at a party.
+   * 2. Nothing asks for money, age, weight or anybody's relationship status.
+   *    These get passed around a table of strangers.
+   */
+  var TALK_CATS = {
+    story:   'YOUR SCENT STORY',
+    routine: 'THE ROUTINE',
+    mayja:   'MAYJA SKIN',
+    take:    'HOT TAKE',
+    room:    'AROUND THE TABLE'
+  };
+
+  var TALK = [
+    /* --- her own history with scent. The warmest ones; they open people up. */
+    { c: 'story', q: 'What is the scent you will never stop buying?' },
+    { c: 'story', q: 'What did the first perfume you ever owned smell like?' },
+    { c: 'story', q: 'Whose perfume do you still remember from childhood?' },
+    { c: 'story', q: 'What scent takes you straight back to one specific year?' },
+    { c: 'story', q: 'What were you wearing on your best night out ever?' },
+    { c: 'story', q: 'Have you ever bought a fragrance purely for the bottle?' },
+    { c: 'story', q: 'What is a scent you loved once and cannot wear any more?' },
+    { c: 'story', q: 'What did you smell like in high school? Be honest.' },
+    { c: 'story', q: 'Whose signature scent would you steal if you could?' },
+    { c: 'story', q: 'What scent have you worn that gets you the most compliments?' },
+    { c: 'story', q: 'What was the last compliment you got on your scent — word for word?' },
+    { c: 'story', q: 'Which of your scents is for other people, and which one is just for you?' },
+    { c: 'story', q: 'Has a stranger ever stopped you to ask what you were wearing?' },
+    { c: 'story', q: 'What do you love that nobody else ever seems to notice on you?' },
+    { c: 'story', q: 'What is the scent you put on when you need to feel like yourself again?' },
+
+    /* --- how she actually wears it. Easy to answer, and very easy for an
+     * associate standing nearby to turn into a recommendation. */
+    { c: 'routine', q: 'Fragrance only? Fragrance and body butter? Or the whole thing — ' +
+                       'shower oil, body butter, then fragrance?' },
+    { c: 'routine', q: 'Where do you actually spray it? Be specific.' },
+    { c: 'routine', q: 'How many sprays? No judgement at this table.' },
+    { c: 'routine', q: 'A day scent and a night scent, or one scent all day?' },
+    { c: 'routine', q: 'Do you match your scent to your outfit, your mood, or your plans?' },
+    { c: 'routine', q: 'What is in your bag right now?' },
+    { c: 'routine', q: 'Do you layer two scents on purpose? Which two?' },
+    { c: 'routine', q: 'Do you re-apply through the night, or let it ride?' },
+    { c: 'routine', q: 'What is your winter scent, and what is your summer scent?' },
+    { c: 'routine', q: 'Does anyone else in your house wear your fragrance?' },
+    { c: 'routine', q: 'How long does a bottle last you — honestly?' },
+
+    /* --- the brand. Every one of these has a way in for someone who has
+     * never bought from her. */
+    { c: 'mayja', q: 'What was the first Mayja Skin scent you tried — or which one are ' +
+                     'you here to try tonight?' },
+    { c: 'mayja', q: 'Is there a Mayja scent on you right now? Let the table guess it.' },
+    { c: 'mayja', q: 'What was in your rotation before Mayja Skin pushed it out — or what ' +
+                     'is Mayja up against?' },
+    { c: 'mayja', q: 'Which Mayja product would you put in someone else’s hands first? ' +
+                     'Look around before you answer.' },
+    { c: 'mayja', q: 'If someone handed you a gift card right now, what are you walking ' +
+                     'out with tonight?' },
+    { c: 'mayja', q: 'What would you say to someone who has never worn Mayja Skin?' },
+    { c: 'mayja', q: 'Pick a Mayja scent for the person on your left. Say why.' },
+    { c: 'mayja', q: 'Body butter or body oil. Pick one and defend it.' },
+    { c: 'mayja', q: 'If Madonna let you name a scent, what would you call it?' },
+    { c: 'mayja', q: 'What is the one thing you would tell Madonna to make next?' },
+    { c: 'mayja', q: 'Who did you bring tonight, and what are you getting them?' },
+
+    /* --- opinions. These are the ones that get loud, which is the point. */
+    { c: 'take', q: 'Sweet, fresh, warm or woody — and what does that say about you?' },
+    { c: 'take', q: 'Is there such a thing as too much perfume?' },
+    { c: 'take', q: 'Designer or niche. Does it actually matter?' },
+    { c: 'take', q: 'Should scents be for men or women at all?' },
+    { c: 'take', q: 'Can you really tell what someone is like from what they wear?' },
+    { c: 'take', q: 'A signature scent: a flex, or a rut?' },
+    { c: 'take', q: 'What scent is overrated right now? Name it.' },
+    { c: 'take', q: 'Someone tells you your favourite smells bad on you. Do you keep wearing it?' },
+    { c: 'take', q: 'Is a fragrance worth $300, ever?' },
+    { c: 'take', q: 'Vanilla: the greatest note of all time, or the easy way out?' },
+
+    /* --- the people actually in front of her. Last resort for a quiet
+     * table, and the fastest way to get one talking. */
+    { c: 'room', q: 'Lean over. Smell the person next to you and guess their notes.' },
+    { c: 'room', q: 'Who at this table has the best scent on right now?' },
+    { c: 'room', q: 'Choose a scent for the person across from you. Say why out loud.' },
+    { c: 'room', q: 'What is the best-dressed thing in this room that is not a person?' },
+    { c: 'room', q: 'What are you taking home tonight?' },
+    { c: 'room', q: 'Who here needs a Mayja intervention? Be kind about it.' },
+    { c: 'room', q: 'If tonight were bottled, what would it be called?' },
+    { c: 'room', q: 'Everyone say one word for how they want to smell in 2027.' }
+  ];
+
   var byId = {};
   SCENTS.forEach(function (s) { byId[s.id] = s; });
 
@@ -547,6 +648,8 @@ window.MAYJA = (function () {
     PRODUCTS: PRODUCTS,
     GIFT_WRAP_FREE: GIFT_WRAP_FREE,
     CATS: CATS,
+    TALK: TALK,
+    TALK_CATS: TALK_CATS,
     byProduct: byProduct,
     PAY: PAY,
     DEVICE_KEY: DEVICE_KEY,

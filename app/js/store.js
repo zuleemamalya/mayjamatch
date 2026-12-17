@@ -399,6 +399,7 @@ window.MayjaStore = (function () {
    */
   var PIN_KEY = 'mayja.pin';
   var MODE_KEY = 'mayja.mode';
+  var TALK_KEY = 'mayja.talk';
 
   /* Everyone scans the same code and lands in the same app. A guest should see
    * a shop: the scents, the prices, a basket she can hand to an associate. She
@@ -419,6 +420,54 @@ window.MayjaStore = (function () {
    * them is Madonna's own; when someone hands a phone back there should be
    * nothing of the code left on it, not even an empty slot where it was. */
   function forgetPin() { lsDel(PIN_KEY); }
+
+  /* ------------------------------------------------------- table talk
+   *
+   * A bag, not a dice roll. Dealing at random feels broken at a table: the
+   * same question comes back twice in five taps and somebody says "we had
+   * that one". So every card is dealt once before any card is dealt again,
+   * and the bag is refilled only when it runs dry.
+   *
+   * It lives on the phone because the deck is passed round and handed back,
+   * and a tab that reloads itself in someone's pocket should not start the
+   * evening over. This module never sees the questions, only how many there
+   * are, so the deck can grow without touching this.
+   */
+  function shuffled(n, except) {
+    var i, j, t, a = [];
+    for (i = 0; i < n; i++) { if (i !== except) a.push(i); }
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    /* The one just seen goes to the back rather than being dropped, so a
+     * short deck still deals every card and never twice in a row. */
+    if (except != null && n > 1) a.push(except);
+    return a;
+  }
+
+  function talkNext(total) {
+    if (!total) return -1;
+    var st = lsGet(TALK_KEY, null);
+    var bag = st && Object.prototype.toString.call(st.bag) === '[object Array]'
+      ? st.bag.filter(function (i) { return i === (i | 0) && i >= 0 && i < total; })
+      : null;
+    var last = st && st.last === (st.last | 0) && st.last < total ? st.last : null;
+
+    if (!bag || !bag.length) bag = shuffled(total, last);
+
+    var next = bag.shift();
+    lsSet(TALK_KEY, { bag: bag, last: next });
+    return next;
+  }
+
+  /* How much of the deck is left, so the screen can say so rather than
+   * pretending it is bottomless. */
+  function talkLeft(total) {
+    var st = lsGet(TALK_KEY, null);
+    if (!st || Object.prototype.toString.call(st.bag) !== '[object Array]') return total;
+    return Math.min(st.bag.length, total);
+  }
 
   function rpc(name, body) {
     if (!window.fetch) return Promise.resolve(null);
@@ -477,6 +526,7 @@ window.MayjaStore = (function () {
     deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
     staffPin: staffPin, setStaffPin: setStaffPin, forgetPin: forgetPin,
     mode: mode, isStaff: isStaff, setMode: setMode,
+    talkNext: talkNext, talkLeft: talkLeft,
     guestSearch: guestSearch, guestNoteSave: guestNoteSave, checkPin: checkPin,
     cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals

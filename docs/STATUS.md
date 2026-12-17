@@ -45,6 +45,39 @@ The basket is deliberately **not** cleared when someone leaves staff mode.
 Emptying a till because a seller tapped the wrong thing would be worse than the
 mix-up it prevents.
 
+## Table talk — the card deck
+
+Madonna wanted something for guests to do between the welcome and the
+shopping. The **TALK** tab deals conversation cards: tap one, answer it out
+loud, pass the phone to your left. 55 of them, across five categories — her
+own scent history, how she actually wears it, Mayja Skin, hot takes, and the
+people at her table.
+
+It is a game and it is also the softest sell in the room. A woman telling her
+table which scent gets her the most compliments is doing work no associate
+can do for her, and several cards land close to a sale on purpose ("if
+someone handed you a gift card right now, what are you walking out with?").
+
+Two rules held throughout the deck, and both are enforced by tests:
+
+- **Nothing assumes she already buys.** A newcomer who gets handed the phone
+  must have something to say, so the brand questions carry a door — "…or
+  which one are you here to try tonight?". Nobody should feel caught out at a
+  party.
+- **Nothing asks for money, age, or anybody's relationship status.** These
+  get passed round a table of strangers.
+
+It deals from a **bag, not a dice roll**: every card comes up once before any
+card comes up again, and the bag survives a reload. At a table, a repeat
+reads as a bug — somebody says "we had that one".
+
+Sellers can reach the same deck from the staff sheet, since a seller working
+a quiet table is the one who most needs an opener.
+
+Adding more is a one-line job in `TALK` in `app/js/data.js`; the counter on
+the screen and the home card both count the array, so nothing else needs
+touching.
+
 ## Verified, and how
 
 Not "looks right" — these were actually exercised:

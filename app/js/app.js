@@ -19,6 +19,7 @@
   var D = window.MAYJA;
   var FAMS = D.FAMS, SCENTS = D.SCENTS, DUPES = D.DUPES, LAYER = D.LAYER,
       CHIPS = D.CHIPS, QUICK = D.QUICK, TRICKS = D.TRICKS, FORMULA = D.FORMULA,
+      TALK = D.TALK, TALK_CATS = D.TALK_CATS,
       byId = D.byId, PRODUCTS = D.PRODUCTS, CATS = D.CATS, DUPE_CATS = D.DUPE_CATS,
       TAX = D.TAX, PAY = D.PAY, EVENT = D.EVENT;
 
@@ -129,6 +130,9 @@
     /* The staff door. One code, the same one the guest book takes, so a
      * seller types it once per phone and gets both. */
     unlock: { code: '', error: '', checking: false },
+
+    /* Which table-talk card is face up. -1 until the screen deals one. */
+    talkAt: -1,
 
     chips: [],
     resultIds: [],
@@ -305,6 +309,20 @@
         '</div>' +
         '<div class="strip">' + strip + '</div>' +
       '</section>' +
+
+      /* Discoverable without hunting the tab bar: this is the thing to do
+       * while she is sitting down, so it sits with the other things to do. */
+      (S.isStaff()
+        ? ''
+        : '<section data-anim style="margin-top:22px">' +
+            '<button class="talk-band" data-nav="talk">' +
+              '<span class="talk-band__eyebrow">WHILE YOU\u2019RE SITTING</span>' +
+              '<span class="talk-band__title">Table talk</span>' +
+              '<span class="talk-band__blurb">' + TALK.length + ' questions to get the ' +
+                'table going. Tap one, answer out loud, pass the phone to your left.</span>' +
+              '<span class="talk-band__cta">DEAL A CARD <span>\u2192</span></span>' +
+            '</button>' +
+          '</section>') +
 
       '<section class="duo" data-anim>' +
         '<button class="duo-card" data-open="join">' +
@@ -651,6 +669,11 @@
           '</span>' +
         '</button>' +
 
+        /* Guests have this on their own phones, but a seller working a quiet
+         * table is the one who most needs something to open with. */
+        '<button class="link-btn link-btn--quiet" data-nav="talk">' +
+          'Table talk cards \u2014 ' + TALK.length + ' openers for a quiet table</button>' +
+
         /* The way back out, kept with the other per-phone settings rather
          * than anywhere a thumb might find it mid-sale. */
         '<button class="link-btn link-btn--quiet" data-leave-staff>' +
@@ -775,6 +798,58 @@
     '</main>';
   }
 
+
+
+  /* -------------------------------------------------------- table talk */
+
+  /* One card, face up, and a tap for the next. The whole screen is the
+   * button: at a table the phone gets passed around and nobody should have
+   * to find a small target in low light with a drink in their hand. */
+  function talkScreen() {
+    var i = state.talkAt;
+    var card = i >= 0 && i < TALK.length ? TALK[i] : null;
+    var left = S.talkLeft(TALK.length);
+
+    return '' +
+    '<main class="screen screen--sub screen--talk">' +
+      '<h2 class="screen-title screen-title--flush">Table talk</h2>' +
+      '<p class="screen-sub" style="margin:0 0 16px">Tap the card. Answer it out loud. ' +
+        'Pass the phone to your left.</p>' +
+
+      '<div id="talk-card">' + talkCard(card) + '</div>' +
+
+      '<div class="talk-actions">' +
+        '<button class="btn-gold btn-gold--lift btn-wide" data-talk-next>' +
+          'NEXT CARD &rarr;</button>' +
+      '</div>' +
+
+      '<p class="talk-left" id="talk-left">' +
+        (left > 0
+          ? left + (left === 1 ? ' card left before the deck comes round again'
+                               : ' cards left in the deck')
+          : 'Last one \u2014 the deck shuffles itself from here') +
+      '</p>' +
+    '</main>';
+  }
+
+  /* Rendered on its own so a tap repaints the card and nothing else: the
+   * heading and the button must not flash every time somebody deals. */
+  function talkCard(card) {
+    if (!card) {
+      return '' +
+        '<button class="talk-card talk-card--start" data-talk-next>' +
+          '<span class="talk-card__cat">RED HOT HOLIDAY</span>' +
+          '<span class="talk-card__q">Tap to start</span>' +
+          '<span class="talk-card__hint">55 questions. No wrong answers.</span>' +
+        '</button>';
+    }
+    return '' +
+      '<button class="talk-card" data-talk-next>' +
+        '<span class="talk-card__cat">' + esc(TALK_CATS[card.c] || '') + '</span>' +
+        '<span class="talk-card__q">' + esc(card.q) + '</span>' +
+        '<span class="talk-card__hint">TAP FOR THE NEXT ONE</span>' +
+      '</button>';
+  }
 
   /* -------------------------------------------------------- guest shop */
 
@@ -1259,7 +1334,8 @@
     home: homeScreen, search: searchScreen, quiz: quizScreen,
     results: resultsScreen, fams: famsScreen, cheat: cheatScreen,
     sell: sellScreen, checkout: checkoutScreen, guests: guestsScreen,
-    shop: shopScreen, basket: basketScreen, unlock: unlockScreen
+    shop: shopScreen, basket: basketScreen, unlock: unlockScreen,
+    talk: talkScreen
   };
 
   /* Which screens a phone in guest mode may reach. Everything else belongs to
@@ -1269,7 +1345,7 @@
    * but it keeps a guest from landing in the middle of someone's sale. */
   var GUEST_SCREENS = {
     home: 1, search: 1, quiz: 1, results: 1, fams: 1,
-    shop: 1, basket: 1, unlock: 1
+    shop: 1, basket: 1, unlock: 1, talk: 1
   };
 
   /* hasOwnProperty, not a bare lookup: the screen name arrives from the URL
@@ -1310,9 +1386,13 @@
     { k: 'sell',   label: 'SELL',     icon: '♢' }
   ];
 
+  /* The guest's four are the things she comes back to through the evening.
+   * The scent families are not among them — she browses those once, and
+   * SEE ALL on the home screen is right there — so the slot goes to the
+   * cards, which a table reaches for again and again. */
   var GUEST_TABS = [
     { k: 'home',   label: 'MATCH',    icon: '✦' },
-    { k: 'fams',   label: 'SCENTS',   icon: '✿' },
+    { k: 'talk',   label: 'TALK',     icon: '❝' },
     { k: 'shop',   label: 'SHOP',     icon: '♢' },
     { k: 'join',   label: 'JOIN',     icon: '♥' }
   ];
@@ -1472,6 +1552,36 @@
       var dialog = root.querySelector('[role="dialog"]');
       var first = dialog.querySelector('input, button');
       if (first) first.focus();
+    }
+  }
+
+  /**
+   * Deal the next card. Only the card and the counter are repainted: a tap
+   * should land like turning one over, not like the screen reloading.
+   */
+  function dealTalk() {
+    var next = S.talkNext(TALK.length);
+    if (next < 0) return;
+    poke({ talkAt: next });
+
+    var box = document.getElementById('talk-card');
+    if (!box) { set({}); return; }
+    box.innerHTML = talkCard(TALK[next]);
+
+    var el = box.firstChild;
+    if (el && !reducedMotion) {
+      el.classList.remove('is-dealt');
+      void el.offsetWidth;                      // restart the keyframe
+      el.classList.add('is-dealt');
+    }
+
+    var left = S.talkLeft(TALK.length);
+    var note = document.getElementById('talk-left');
+    if (note) {
+      note.textContent = left > 0
+        ? left + (left === 1 ? ' card left before the deck comes round again'
+                             : ' cards left in the deck')
+        : 'Last one \u2014 the deck shuffles itself from here';
     }
   }
 
@@ -1928,6 +2038,8 @@
     if (el) { setGender(el.getAttribute('data-gender')); return; }
 
     if (e.target.closest('[data-pin-go]')) { unlockGuests(); return; }
+
+    if (e.target.closest('[data-talk-next]')) { dealTalk(); return; }
 
     if (e.target.closest('[data-unlock-go]')) { unlockStaff(); return; }
 
