@@ -139,6 +139,38 @@ Not from Madonna, and none of it blocks Saturday:
 - Whether sales should be tagged per station (the device label does this; it
   takes ten seconds per phone on the STAFF screen).
 
+## After the night: the export
+
+`tools/export-contacts.py`. Run it the morning after:
+
+    export SUPABASE_SERVICE_KEY='...'     # Supabase dashboard, Settings, API
+    python3 tools/export-contacts.py
+
+Three files land in `export/`:
+
+| File | What it is |
+|------|------------|
+| `mayja-mailing-list.csv` | People who said yes. This is the GoDaddy import. |
+| `mayja-subscription-interest.csv` | The January subscription-box list. |
+| `mayja-sales.csv` | Every sale, for her records. **Not** a mailing list. |
+
+**Buying is not consent.** A guest who bought and left the box unticked appears
+in the sales file and nowhere else; the summary says how many were held back
+that way. Someone who ticked only the subscription box counts as a yes, because
+they asked to be written to. That rule lives in `is_mailable` and should stay
+there.
+
+People are merged on email, then phone, so a guest who bought twice is one row
+rather than three copies in her mailing tool. Opted-in guests who left only a
+phone number are printed at the end rather than silently dropped.
+
+The export needs the **service_role** key, which is not in this repository and
+never ships to a phone. The app's own key cannot read a customer back out, by
+design — which is exactly why the export is a separate, human-run step.
+
+`export/` and `*.csv` are gitignored. This repository is public; those files
+hold real names and emails.
+
 ## Infrastructure, and what is blocked
 
 **Supabase** — project `pmkoeojapfedsixyvwto`, tables `orders` and `contacts`,
