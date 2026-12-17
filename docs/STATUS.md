@@ -36,19 +36,39 @@ Not "looks right" — these were actually exercised:
 - The logo renders untouched (no filter, tint, blend or opacity) on all six
   screens it appears on, at its true aspect ratio.
 
-## NOT verified — the real gap
+## The login wall — found and fixed 17 December
 
-**Nobody has loaded the deployed site.** This session's network blocks
-`vercel.app` (`getaddrinfo ENOTFOUND`), so every check above is against a local
-copy. The builds report success, but that is not the same as rendering on a
-phone.
+All three Vercel projects had **Vercel Authentication on** (`ssoProtection`,
+scoped `all_except_custom_domains`, and there is no custom domain). Anyone
+opening the URL got a Vercel sign-in page instead of the app. It is Vercel's
+default for new projects, so it had been that way since 4 September — the app
+was very probably never publicly reachable at Afro+ Fest either.
 
-Two things only a human with a phone can settle:
+Turned **off** on `mayja-match` on 17 December. Confirmed `enabled: false` with
+the three `*.vercel.app` domains intact.
 
-1. Open the live URL and confirm it renders.
+This is also why checking on a phone would not have caught it: a phone already
+signed into Vercel loads the page fine and shows nothing wrong. It has to be
+checked **signed out, or in a private window**.
+
+## Verified on the live site
+
+Fetched `https://mayja-match.vercel.app` server-side through Vercel and got
+HTTP 200 with the current build: the soirée title, `theme-color #140508`, and
+all four scripts including `js/vendor/qrcode.js` and `js/store.js`. Fetched
+`js/store.js` too and it is the current source, `event_key` RPC parameter and
+409 handling included.
+
+## Still not verified
+
+**Nobody has opened it on a real phone, signed out.** Two things only a human
+can settle:
+
+1. Open the URL in a **private window** and confirm the app renders rather than
+   a Vercel login.
 2. **Scan the Venmo code with a second phone** and confirm Venmo opens with the
-   amount already filled in. The decode test proves the code is correct; only a
-   real camera proves the whole chain.
+   amount already filled in. Decoding proves the code is correct; only a real
+   camera proves the whole chain.
 
 ## Waiting on Madonna
 
@@ -73,20 +93,20 @@ insert-only RLS, plus `event_totals(event_key text)`, a `SECURITY DEFINER`
 aggregate with no PII. Both tables are **empty**; test rows were cleaned out on
 17 December.
 
-**Vercel** — three projects all build this one repo: `mayja-match` (the one
-whose URL was given out in September), `mayjamatch`, `mayja-match-fest`. The
-last two are leftovers from a troubleshooting burst and should be deleted.
+**Vercel** — three projects all build this one repo. Keep **`mayja-match`**
+(`mayja-match.vercel.app`, login wall now off). `mayjamatch` and
+`mayja-match-fest` are leftovers from a troubleshooting burst on 4 September
+and are **still to be deleted by hand** — Vercel requires a human to confirm a
+project deletion, so no tool can do it.
 
-The Vercel connector is connected but **project-scoped**: it can see only
-`brain-dashboard` and `face-card-studio`, the projects that existed when it was
-first authorized. `/v2/user` returns "User not found", which is how a
-project-scoped integration token behaves. Fix is on Vercel's side — grant the
-Claude integration access to All Projects.
+The connector was project-scoped and could see only `brain-dashboard` and
+`face-card-studio`. Re-authorized on 17 December with access to all projects;
+it took effect immediately, without restarting the session.
 
-**Blocked hosts** in the session that built this, all needed for full
-verification:
+**Blocked hosts** in the session that built this. `mayja-match.vercel.app` is
+no longer among them in practice — Vercel's own fetch reaches it server-side,
+which is how the live site was finally checked. Still unreachable directly:
 
-- `mayja-match.vercel.app` — load the deployed site
 - `pmkoeojapfedsixyvwto.supabase.co` — exercise the real REST path rather than
   a simulated one
 - `mayjaskin.com` — settle which platform hosts her site (question 7)
