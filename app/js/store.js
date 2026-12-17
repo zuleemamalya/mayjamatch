@@ -322,6 +322,65 @@ window.MayjaStore = (function () {
       .catch(function () { return null; });
   }
 
+  /* ----------------------------------------------------------- stock
+   *
+   * Only products with a `limit` are tracked, and the count comes from the
+   * orders already in the database — the same rows the takings come from, so
+   * there is no second tally to drift.
+   *
+   * What this cannot do is reserve one. Two sellers tapping the last advent
+   * calendar within a few seconds of each other will both be told one is
+   * left, because neither sale has reached the database yet, and a queued
+   * offline sale is invisible to every phone including its own. The count is
+   * a warning, not a lock. Four of them exist; somebody holding the box is
+   * the real control.
+   */
+  var soldCache = {};
+
+  /* Anything still in this phone's outbound queue has been sold but has not
+   * reached the database, so the server count does not know about it. Counting
+   * the queue too means a sale made with no signal still takes the item off
+   * the shelf on the phone that made it, and the figure self-corrects: the
+   * moment an order flushes it leaves the queue and turns up in the server
+   * count instead, so it is never counted twice. */
+  function queuedQty(id) {
+    var n = 0;
+    queue().forEach(function (row) {
+      (row.items || []).forEach(function (it) {
+        if (it.id === id) n += Number(it.qty) || 1;
+      });
+    });
+    return n;
+  }
+
+  function soldFor(id) { return (soldCache[id] || 0) + queuedQty(id); }
+
+  function remaining(product) {
+    if (!product || !product.limit) return null;
+    return Math.max(0, product.limit - soldFor(product.id));
+  }
+
+  function refreshStock() {
+    if (!window.fetch) return Promise.resolve(null);
+    return window.fetch(SUPABASE.url + '/rest/v1/rpc/sold_counts', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE.key,
+        'Authorization': 'Bearer ' + SUPABASE.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ event_key: EVENT.id })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!rows) return null;
+        var next = {};
+        rows.forEach(function (r) { next[r.product_id] = Number(r.sold) || 0; });
+        soldCache = next;
+        return next;
+      })
+      .catch(function () { return null; });
+  }
+
   /* Retry whenever the phone finds signal again. */
   if (window.addEventListener) {
     window.addEventListener('online', function () { flush(); });
@@ -334,6 +393,7 @@ window.MayjaStore = (function () {
     payUrl: payUrl, lanes: lanes,
     recordOrder: recordOrder, recordContact: recordContact,
     flush: flush, pendingCount: pendingCount,
+    remaining: remaining, refreshStock: refreshStock,
     deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
     cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals

@@ -283,7 +283,6 @@
         '<button class="duo-card" data-open="join">' +
           '<img class="duo-card__ceo" src="' + IMG + 'ceo.png" alt="Madonna Campbell, CEO of Mayja Skin">' +
           '<span class="duo-card__body">' +
-            '<span class="duo-card__eyebrow">FROM MADONNA, CEO</span>' +
             '<span class="duo-card__title">Join the Mayja list</span>' +
           '</span>' +
           '<span class="pill-cta">JOIN</span>' +
@@ -619,6 +618,16 @@
     } catch (e) { return ''; }
   }
 
+  /* What is left of a limited line, as the seller sees it. Null for anything
+   * without a limit, which is almost everything. */
+  function stockTag(p) {
+    var left = S.remaining(p);
+    if (left === null) return '';
+    var cls = left === 0 ? ' is-out' : left <= 1 ? ' is-last' : '';
+    var text = left === 0 ? 'all gone' : left === 1 ? 'last one' : left + ' left';
+    return '<span class="sell-item__limit' + cls + '">' + text + '</span>';
+  }
+
   /* The till. Tap a product to ring it up; the running total rides along
    * under the header so a seller never loses sight of it mid-conversation. */
   function sellScreen() {
@@ -634,11 +643,12 @@
           '<div class="sell-grid">' + items.map(function (p) {
             var qty = cart[p.id] || 0;
             return '' +
-              '<div class="sell-item' + (qty ? ' is-on' : '') + '">' +
+              '<div class="sell-item' + (qty ? ' is-on' : '') +
+                  (S.remaining(p) === 0 ? ' is-gone' : '') + '">' +
                 '<button class="sell-item__add" data-add="' + esc(p.id) + '"' +
+                  (S.remaining(p) === 0 ? ' disabled' : '') +
                   ' aria-label="Add ' + esc(p.n) + ', ' + money(S.cents(p.p)) + '">' +
-                  '<span class="sell-item__n">' + esc(p.n) +
-                    (p.limit ? '<span class="sell-item__limit">only ' + p.limit + '</span>' : '') +
+                  '<span class="sell-item__n">' + esc(p.n) + stockTag(p) +
                   '</span>' +
                   '<span class="sell-item__p">' + money(S.cents(p.p)) + '</span>' +
                 '</button>' +
@@ -1232,6 +1242,7 @@
         })
       });
       window.scrollTo(0, 0);
+      loadStock();
     });
   }
 
@@ -1287,6 +1298,11 @@
     S.clear();
     co({ step: 'cart', method: null, lastOrder: null, synced: false });
     go('sell');
+  }
+
+  /** What is left of the limited items, across every phone. */
+  function loadStock() {
+    S.refreshStock().then(function (rows) { if (rows) set({}); });
   }
 
   /** Pull tonight's takings. Aggregates only — no customer ever comes back. */
@@ -1477,5 +1493,6 @@
    * order in its queue. Push it the moment the app opens. */
   S.flush().then(function (sent) {
     if (sent) set({ pending: S.pendingCount() });
+    loadStock();
   });
 }());
