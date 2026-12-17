@@ -162,6 +162,38 @@ Not from Madonna, and none of it blocks Saturday:
 - Whether sales should be tagged per station (the device label does this; it
   takes ten seconds per phone on the STAFF screen).
 
+## The guest book
+
+A guest tells one associate what she likes, wanders off, and meets another.
+The GUESTS tab is so she does not have to say it twice: type two letters of a
+name, see whatever anyone has already learned, tap the vibe chips, add a line,
+save. Every phone sees it.
+
+**Behind a staff code, and the check is server-side.** The tables `guests` and
+`guest_notes` have no RLS policy at all — the app's publishable key cannot
+read or write either one. Both calls go through SECURITY DEFINER functions
+that demand the code, which is **not in this repository and not in the page**:
+a seller types it once per shift, and it lives in the `app_config` table, which
+that same key cannot read. Finding the URL and the key gets an attacker
+nothing.
+
+The code itself is in `app_config` in Supabase. Ask Zuleema, or read it there
+with the service key; changing it is one UPDATE on that row. It is long on
+purpose. `pin_ok` is an oracle an attacker could call in a loop, and so is
+`guest_search` — a non-empty answer tests a code just as well — so hiding
+either buys nothing and length is the defence. If it ever needs to be
+stronger, the answer is rate limiting in front of PostgREST, not another
+hidden function.
+
+Load the ticket list with `tools/import-guests.py` (service key, `--dry-run`
+first). It reads most ticketing exports — first/last split or one name
+column, comma or semicolon — and re-running updates rather than duplicating,
+as long as the file carries a ticket reference.
+
+**Buying a ticket is not permission to email.** Guests go in their own export
+file. What a seller noted rides along into the mailing list only for people
+who separately opted in.
+
 ## After the night: the export
 
 `tools/export-contacts.py`. Run it the morning after:

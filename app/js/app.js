@@ -119,6 +119,13 @@
     query: '',
     quizFam: null,
     dupeCat: null,
+
+    /* The guest book: PIN entry, the search, and whoever is open. */
+    guests: {
+      pinTry: '', pinError: '', checking: false,
+      query: '', hits: [], searching: false, failed: false,
+      open: null, likes: [], note: '', saving: false, saved: false
+    },
     chips: [],
     resultIds: [],
     matchNote: '',
@@ -986,10 +993,137 @@
     '</main>';
   }
 
+  /* ---------------------------------------------------------- guest book */
+
+  /* A guest tells one associate what she likes, wanders off, and meets
+   * another. This is so she does not have to say it twice. Behind a PIN
+   * because it holds the ticket list: real names, and the app is public. */
+  function guestsScreen() {
+    var gb = state.guests;
+
+    if (!S.staffPin()) {
+      return '' +
+      '<main class="screen screen--sub">' +
+        '<h2 class="screen-title screen-title--flush">Guest book</h2>' +
+        '<p class="screen-sub">Ask Ehi or Madonna for the code. You only type it once.</p>' +
+        '<div class="capture" style="margin-top:18px">' +
+          '<label class="field">' +
+            '<span class="field__label">Staff code</span>' +
+            '<input class="field__input" id="pin-input" type="text" autocomplete="off"' +
+              ' autocapitalize="characters" spellcheck="false"' +
+              ' placeholder="MAYJA-0000" value="' + esc(gb.pinTry) + '">' +
+          '</label>' +
+          (gb.pinError
+            ? '<p class="pin-error">' + esc(gb.pinError) + '</p>'
+            : '') +
+          '<button class="btn-gold btn-gold--lift btn-wide" data-pin-go>' +
+            (gb.checking ? 'CHECKING&hellip;' : 'UNLOCK') + '</button>' +
+        '</div>' +
+        '<p class="tonight__hint" style="margin-top:16px">It holds the ticket list, so ' +
+          'it stays locked. Nothing here is readable without the code, even by ' +
+          'someone who finds this page.</p>' +
+      '</main>';
+    }
+
+    return '' +
+    '<main class="screen screen--sub">' +
+      '<h2 class="screen-title screen-title--flush">Guest book</h2>' +
+      '<p class="screen-sub">Type a name. Whatever anyone learned about them is here.</p>' +
+      '<label class="sr-only" for="guest-search">Search guests by name</label>' +
+      '<input class="search-input" id="guest-search" type="search" autocomplete="off"' +
+        ' autocapitalize="words" spellcheck="false"' +
+        ' placeholder="First or last name\u2026" value="' + esc(gb.query) + '">' +
+      '<div id="guest-hits">' + guestHits() + '</div>' +
+    '</main>';
+  }
+
+  function likeChips(selected, prefix) {
+    return '<div class="like-chips">' + DUPE_CATS.map(function (c) {
+      var on = selected.indexOf(c.k) !== -1;
+      return '<button class="like-chip' + (on ? ' is-on' : '') + '"' +
+               ' data-' + prefix + '="' + c.k + '" aria-pressed="' + on + '">' +
+               esc(c.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /** Rendered on its own so typing never moves the caret. */
+  function guestHits() {
+    var gb = state.guests;
+
+    if (gb.open) {
+      var o = gb.open;
+      return '' +
+        '<section class="guest-card">' +
+          '<div class="guest-card__head">' +
+            '<div>' +
+              '<div class="guest-card__name">' + esc(o.full_name) + '</div>' +
+              (o.party_size > 1
+                ? '<div class="guest-card__meta">party of ' + o.party_size + '</div>' : '') +
+            '</div>' +
+            '<button class="link-btn" data-guest-close>CLOSE</button>' +
+          '</div>' +
+
+          '<div class="guest-card__label">What she likes</div>' +
+          likeChips(gb.likes, 'guest-like') +
+
+          '<label class="field" style="margin-top:14px">' +
+            '<span class="field__label">Anything worth remembering</span>' +
+            '<input class="field__input" id="guest-note" type="text"' +
+              ' placeholder="Tried Orchid Noir, coming back after the toast"' +
+              ' value="' + esc(gb.note) + '">' +
+          '</label>' +
+
+          (o.device_label || o.note
+            ? '<p class="guest-card__prev">Last noted' +
+              (o.device_label ? ' at ' + esc(o.device_label) : '') + '.</p>'
+            : '') +
+
+          '<button class="btn-gold btn-gold--lift btn-wide" style="margin-top:14px" data-guest-save>' +
+            (gb.saving ? 'SAVING&hellip;' : gb.saved ? 'SAVED \u2713' : 'SAVE') + '</button>' +
+        '</section>';
+    }
+
+    if (gb.searching) return '<p class="hits-prompt">Looking\u2026</p>';
+
+    if (gb.query.trim().length < 2) {
+      return '<p class="hits-prompt">Type at least two letters of their name.</p>';
+    }
+
+    if (gb.failed) {
+      return '<p class="hits-prompt">Could not reach the guest list. Check signal and try again.</p>';
+    }
+
+    if (!gb.hits.length) {
+      return '' +
+        '<div class="empty">' +
+          '<div class="empty__title">Nobody by that name.</div>' +
+          '<p>Try the other half of their name, or send them to Ehi \u2014 they may ' +
+            'not be on the ticket list.</p>' +
+        '</div>';
+    }
+
+    return '<div class="hit-list">' + gb.hits.map(function (h) {
+      var likes = (h.likes || []).map(function (k) {
+        var c = DUPE_CATS.filter(function (x) { return x.k === k; })[0];
+        return c ? c.label : k;
+      });
+      return '' +
+        '<button class="hit" data-guest="' + esc(h.id) + '">' +
+          '<span>' +
+            '<span class="hit__name">' + esc(h.full_name) + '</span>' +
+            '<span class="hit__house">' +
+              (likes.length ? 'Likes ' + esc(likes.join(', ')) : 'Nothing noted yet') +
+            '</span>' +
+          '</span>' +
+          '<span class="hit__go">' + (likes.length ? 'OPEN \u2192' : 'ADD \u2192') + '</span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+
   var SCREENS = {
     home: homeScreen, search: searchScreen, quiz: quizScreen,
     results: resultsScreen, fams: famsScreen, cheat: cheatScreen,
-    sell: sellScreen, checkout: checkoutScreen
+    sell: sellScreen, checkout: checkoutScreen, guests: guestsScreen
   };
 
   /* ------------------------------------------------------------ chrome */
@@ -1011,8 +1145,8 @@
 
   var TABS = [
     { k: 'home',   label: 'MATCH',    icon: '✦' },
-    { k: 'fams',   label: 'FAMILIES', icon: '❋' },
-    { k: 'cheat',  label: 'STAFF',    icon: '♛' },
+    { k: 'guests', label: 'GUESTS',   icon: '♛' },
+    { k: 'cheat',  label: 'STAFF',    icon: '✦' },
     { k: 'sell',   label: 'SELL',     icon: '♢' }
   ];
 
@@ -1336,6 +1470,81 @@
     done(false);
   }
 
+  /* ---------------------------------------------------------- guest book */
+
+  function gb(patch, opts) {
+    set({ guests: Object.assign({}, state.guests, patch) }, opts);
+  }
+
+  /** Repaint just the results, so the search box keeps its caret. */
+  function renderGuestHits() {
+    var box = document.getElementById('guest-hits');
+    if (box) box.innerHTML = guestHits();
+  }
+
+  function unlockGuests() {
+    var pin = state.guests.pinTry.trim();
+    if (!pin || state.guests.checking) return;
+    gb({ checking: true, pinError: '' });
+    S.checkPin(pin).then(function (ok) {
+      if (ok === true) { gb({ checking: false, pinTry: '', pinError: '' }); return; }
+      gb({
+        checking: false,
+        pinError: ok === null
+          ? 'Could not reach the guest list. Check signal.'
+          : 'That code is not right.'
+      });
+    });
+  }
+
+  var guestTimer = null;
+
+  /* Typed a letter at a time, so the lookup waits for a pause rather than
+   * firing on every keystroke. */
+  function searchGuests() {
+    if (guestTimer) clearTimeout(guestTimer);
+    var q = state.guests.query.trim();
+    if (q.length < 2) {
+      gb({ hits: [], searching: false, failed: false }, { silent: true });
+      renderGuestHits();
+      return;
+    }
+    gb({ searching: true, failed: false }, { silent: true });
+    renderGuestHits();
+    guestTimer = setTimeout(function () {
+      S.guestSearch(q).then(function (rows) {
+        if (q !== state.guests.query.trim()) return;   // they kept typing
+        gb({ hits: rows || [], searching: false, failed: rows === null }, { silent: true });
+        renderGuestHits();
+      });
+    }, 280);
+  }
+
+  function openGuest(id) {
+    var h = state.guests.hits.filter(function (x) { return x.id === id; })[0];
+    if (!h) return;
+    gb({ open: h, likes: (h.likes || []).slice(), note: h.note || '', saved: false });
+  }
+
+  function saveGuest() {
+    var g2 = state.guests;
+    if (!g2.open || g2.saving) return;
+    gb({ saving: true });
+    S.guestNoteSave(g2.open.id, g2.likes, g2.note.trim()).then(function (ok) {
+      if (!ok) { gb({ saving: false }); return; }
+      /* Keep the list behind it honest, so closing shows what was just saved. */
+      var hits = state.guests.hits.map(function (h) {
+        return h.id === g2.open.id
+          ? Object.assign({}, h, { likes: g2.likes.slice(), note: g2.note.trim() })
+          : h;
+      });
+      gb({ saving: false, saved: true, hits: hits });
+      setTimeout(function () {
+        if (state.guests.saved) gb({ open: null, saved: false, likes: [], note: '' });
+      }, 700);
+    });
+  }
+
   function newSale() {
     S.clear();
     co({ step: 'cart', method: null, lastOrder: null, synced: false });
@@ -1435,6 +1644,12 @@
       var patch = to === 'search' ? { query: '', dupeCat: null }
                 : to === 'quiz'   ? { quizFam: null, chips: [] }
                 : null;
+      if (to === 'guests') {
+        patch = { guests: Object.assign({}, state.guests, {
+          query: '', hits: [], open: null, likes: [], note: '',
+          searching: false, failed: false, saved: false
+        }) };
+      }
       if (to === 'checkout' && state.checkout.step === 'done') {
         patch = { checkout: Object.assign({}, state.checkout, { step: 'cart', method: null }) };
       }
@@ -1447,6 +1662,29 @@
 
     el = e.target.closest('[data-gender]');
     if (el) { setGender(el.getAttribute('data-gender')); return; }
+
+    if (e.target.closest('[data-pin-go]')) { unlockGuests(); return; }
+
+    el = e.target.closest('[data-guest]');
+    if (el) { openGuest(el.getAttribute('data-guest')); return; }
+
+    if (e.target.closest('[data-guest-close]')) {
+      gb({ open: null, likes: [], note: '', saved: false });
+      return;
+    }
+
+    el = e.target.closest('[data-guest-like]');
+    if (el) {
+      var k = el.getAttribute('data-guest-like');
+      var likes = state.guests.likes.slice();
+      var at = likes.indexOf(k);
+      if (at === -1) likes.push(k); else likes.splice(at, 1);
+      gb({ likes: likes, saved: false }, { silent: true });
+      renderGuestHits();
+      return;
+    }
+
+    if (e.target.closest('[data-guest-save]')) { saveGuest(); return; }
 
     el = e.target.closest('[data-dupe-cat]');
     if (el) {
@@ -1505,6 +1743,22 @@
       var jp = {};
       jp[jf] = e.target.value;
       poke({ join: Object.assign({}, state.join, jp) });
+      return;
+    }
+
+    if (e.target.id === 'pin-input') {
+      poke({ guests: Object.assign({}, state.guests, { pinTry: e.target.value, pinError: '' }) });
+      return;
+    }
+
+    if (e.target.id === 'guest-search') {
+      poke({ guests: Object.assign({}, state.guests, { query: e.target.value }) });
+      searchGuests();
+      return;
+    }
+
+    if (e.target.id === 'guest-note') {
+      poke({ guests: Object.assign({}, state.guests, { note: e.target.value, saved: false }) });
       return;
     }
 

@@ -12,6 +12,9 @@ Three files land in ./export/ :
     mayja-mailing-list.csv        people who said yes. Import this to GoDaddy.
     mayja-subscription-interest.csv   the January subscription-box list.
     mayja-sales.csv               every sale, for her records. NOT a mailing list.
+    mayja-guest-notes.csv         ticket buyers and what sellers learned about
+                                  them on the night. NOT a mailing list either:
+                                  buying a ticket is not permission to email.
 
 THE ONE RULE THIS SCRIPT ENFORCES
 ---------------------------------
@@ -181,9 +184,43 @@ def money(v):
     return '%.2f' % float(v or 0)
 
 
-def run(contacts, orders, out_dir):
+def guest_rows(key):
+    """The guest book: ticket buyers, and what a seller noted about each."""
+    guests = fetch('guests', key)
+    notes = {n['guest_id']: n for n in fetch('guest_notes', key)}
+    out = []
+    for g in guests:
+        n = notes.get(g['id']) or {}
+        out.append({
+            'name': (g.get('full_name') or '').strip(),
+            'email': norm_email(g.get('email')),
+            'phone': norm_phone(g.get('phone')),
+            'party': g.get('party_size') or 1,
+            'ticket': g.get('ticket_ref') or '',
+            'likes': ', '.join(n.get('likes') or []),
+            'note': (n.get('note') or '').strip(),
+            'noted_at': (n.get('device_label') or ''),
+        })
+    return out
+
+
+def run(contacts, orders, out_dir, guests=None):
     os.makedirs(out_dir, exist_ok=True)
     folk = people(contacts, orders)
+
+    guests = guests or []
+    # What a seller learned belongs with that person wherever we already have
+    # permission to write to them, but it never creates that permission. A
+    # ticket buyer who never opted in stays out of the mailing list.
+    by_email = {}
+    for gst in guests:
+        if gst['email'] and (gst['likes'] or gst['note']):
+            by_email[gst['email']] = gst
+    for p in folk:
+        g = by_email.get(p['email'])
+        if g:
+            p['likes'] = g['likes']
+            p['guest_note'] = g['note']
 
     mailable = [p for p in folk if is_mailable(p) and p['email']]
     rows = []
@@ -194,10 +231,12 @@ def run(contacts, orders, out_dir):
             'yes' if p['subscription_interest'] else '',
             p['orders'] or '', money(p['spent']) if p['orders'] else '',
             '; '.join(p['items']),
+            p.get('likes', ''), p.get('guest_note', ''),
         ])
     n_list = write_csv(os.path.join(out_dir, 'mayja-mailing-list.csv'),
                        ['Email', 'First Name', 'Last Name', 'Phone',
-                        'Subscription Interest', 'Orders', 'Spent', 'Bought'], rows)
+                        'Subscription Interest', 'Orders', 'Spent', 'Bought',
+                        'Likes', 'Noted on the night'], rows)
 
     subs = [p for p in folk if p['subscription_interest'] and p['email']]
     rows = []
@@ -223,6 +262,12 @@ def run(contacts, orders, out_dir):
                         ['When', 'Name', 'Email', 'Phone', 'Items', 'Total',
                          'Paid by', 'Station', 'What they bought'], rows)
 
+    rows = [[g['name'], g['email'], g['phone'], g['party'], g['ticket'],
+             g['likes'], g['note'], g['noted_at']] for g in guests]
+    n_guests = write_csv(os.path.join(out_dir, 'mayja-guest-notes.csv'),
+                         ['Name', 'Email', 'Phone', 'Party', 'Ticket',
+                          'Likes', 'Note', 'Noted at'], rows)
+
     # ------------------------------------------------------------- summary
     gross = sum(float(o.get('total') or 0) for o in orders)
     sold = {}
@@ -246,6 +291,10 @@ def run(contacts, orders, out_dir):
     print('  Mailing list     %d  -> mayja-mailing-list.csv' % n_list)
     print('  Subscription box %d  -> mayja-subscription-interest.csv' % n_sub)
     print('  Sales records    %d  -> mayja-sales.csv' % n_sales)
+    if guests:
+        noted = len([g for g in guests if g['likes'] or g['note']])
+        print('  Guest book       %d  -> mayja-guest-notes.csv  (%d with notes)'
+              % (n_guests, noted))
     if declined:
         print('  Not on the list  %d  (bought, did not opt in -- left out on purpose)' % declined)
     if no_email:
@@ -273,7 +322,8 @@ def main():
         src = sys.argv[sys.argv.index('--from-json') + 1]
         with open(src, encoding='utf-8') as f:
             blob = json.load(f)
-        run(blob.get('contacts', []), blob.get('orders', []), out_dir)
+        run(blob.get('contacts', []), blob.get('orders', []), out_dir,
+            blob.get('guests', []))
         return
 
     key = os.environ.get('SUPABASE_SERVICE_KEY', '').strip()
@@ -286,7 +336,8 @@ def main():
     print('  reading %s ...' % PROJECT_URL)
     contacts = fetch('contacts', key)
     orders = fetch('orders', key)
-    run(contacts, orders, out_dir)
+    guests = guest_rows(key)
+    run(contacts, orders, out_dir, guests)
     print('  files are in %s' % out_dir)
 
 

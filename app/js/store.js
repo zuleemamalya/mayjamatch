@@ -381,6 +381,64 @@ window.MayjaStore = (function () {
       .catch(function () { return null; });
   }
 
+  /* --------------------------------------------------------- guest book
+   *
+   * Who is here, and what a seller already learned about them, so a guest who
+   * said "I'll think about it" to one associate does not start from scratch
+   * with the next.
+   *
+   * Neither table can be touched with this key. Both calls go through
+   * SECURITY DEFINER functions that demand a staff PIN, and the PIN is not in
+   * this file — a seller types it once per shift. Reading the page source
+   * gets an attacker the key and no guest names.
+   */
+  var PIN_KEY = 'mayja.pin';
+
+  function staffPin() { return lsGet(PIN_KEY, '') || ''; }
+  function setStaffPin(v) { lsSet(PIN_KEY, String(v || '').trim()); }
+  function forgetPin() { lsSet(PIN_KEY, ''); }
+
+  function rpc(name, body) {
+    if (!window.fetch) return Promise.resolve(null);
+    return window.fetch(SUPABASE.url + '/rest/v1/rpc/' + name, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE.key,
+        'Authorization': 'Bearer ' + SUPABASE.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /** Null means the call failed; an empty list means nobody matched. */
+  function guestSearch(q) {
+    var pin = staffPin();
+    if (!pin || String(q || '').trim().length < 2) return Promise.resolve([]);
+    return rpc('guest_search', { pin: pin, q: String(q).trim() });
+  }
+
+  function guestNoteSave(guestId, likes, note) {
+    var pin = staffPin();
+    if (!pin) return Promise.resolve(false);
+    return rpc('guest_note_save', {
+      pin: pin, p_guest_id: guestId, p_likes: likes || [], p_tried: [],
+      p_note: note || null, p_device: deviceLabel() || null
+    }).then(function (v) { return v === true; });
+  }
+
+  /* A search cannot answer this: a wrong PIN and a name nobody matches both
+   * come back empty. Returns true, false, or null when the call never
+   * reached the server. */
+  function checkPin(pin) {
+    return rpc('pin_ok', { pin: String(pin || '').trim() }).then(function (v) {
+      if (v === null) return null;
+      if (v === true) setStaffPin(String(pin).trim());
+      return v === true;
+    });
+  }
+
   /* Retry whenever the phone finds signal again. */
   if (window.addEventListener) {
     window.addEventListener('online', function () { flush(); });
@@ -395,6 +453,8 @@ window.MayjaStore = (function () {
     flush: flush, pendingCount: pendingCount,
     remaining: remaining, refreshStock: refreshStock,
     deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
+    staffPin: staffPin, setStaffPin: setStaffPin, forgetPin: forgetPin,
+    guestSearch: guestSearch, guestNoteSave: guestNoteSave, checkPin: checkPin,
     cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals
   };
