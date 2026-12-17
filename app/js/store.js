@@ -1,0 +1,316 @@
+/**
+ * The till: cart maths, payment links, and getting an order to the database
+ * even when the venue wifi gives up.
+ *
+ * No DOM in here. app.js owns the screens; this owns the money and the sync.
+ *
+ * Money is handled in whole cents everywhere. Prices are whole dollars, so a
+ * subtotal in cents is exact, and tax is the only place a fraction appears —
+ * rounded once, half up, the way a register does it.
+ */
+window.MayjaStore = (function () {
+  'use strict';
+
+  var D = window.MAYJA;
+  var PRODUCTS = D.PRODUCTS, byProduct = D.byProduct, TAX = D.TAX,
+      PAY = D.PAY, EVENT = D.EVENT, SUPABASE = D.SUPABASE;
+
+  var QUEUE_KEY = 'mayja.queue';
+  var DEVICE_KEY = D.DEVICE_KEY;
+
+  /* ------------------------------------------------------------- storage */
+
+  /* Private browsing and a cleared-data phone both make localStorage throw
+   * rather than return null, so every touch is wrapped. A till that cannot
+   * remember is still a till; it just cannot retry. */
+  function lsGet(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+
+  function lsSet(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* --------------------------------------------------------------- money */
+
+  function cents(dollars) { return Math.round(dollars * 100); }
+
+  /** "$42" for whole dollars, "$42.40" otherwise — never "$42.4". */
+  function money(c) {
+    var sign = c < 0 ? '-' : '';
+    c = Math.abs(c);
+    var d = Math.floor(c / 100), r = c % 100;
+    return sign + '$' + d + (r ? '.' + (r < 10 ? '0' + r : r) : '');
+  }
+
+  /** Always two decimals — what a payment link needs. */
+  function decimal(c) {
+    return (c / 100).toFixed(2);
+  }
+
+  /* ---------------------------------------------------------------- cart */
+
+  var cart = {};   // product id -> qty
+
+  function add(id, delta) {
+    if (!byProduct[id]) return;
+    var qty = (cart[id] || 0) + delta;
+    if (qty > 0) cart[id] = qty; else delete cart[id];
+  }
+
+  function clear() { cart = {}; }
+
+  function lines() {
+    return PRODUCTS.filter(function (p) { return cart[p.id]; }).map(function (p) {
+      return { id: p.id, n: p.n, p: p.p, qty: cart[p.id], sub: cents(p.p) * cart[p.id] };
+    });
+  }
+
+  function totals() {
+    var ls = lines(), count = 0, subtotal = 0;
+    ls.forEach(function (l) { count += l.qty; subtotal += l.sub; });
+    var tax = Math.round(subtotal * TAX.rate);
+    return {
+      count: count, lines: ls,
+      subtotal: subtotal, tax: tax, total: subtotal + tax
+    };
+  }
+
+  /* ------------------------------------------------------------ payments */
+
+  /**
+   * A link that opens the right app with the amount already in it.
+   *
+   * These are https universal links on purpose. A venmo:// style scheme looks
+   * more direct but a phone camera refuses to open one out of a QR code, so
+   * scanning would appear to do nothing at all. The https form hands off to
+   * the installed app and falls back to the web if it is missing.
+   *
+   * Returns null when a lane cannot carry an amount (Zelle, cash) or is still
+   * switched off waiting on Madonna — the caller shows the manual card.
+   */
+  function payUrl(method, amountCents) {
+    var cfg = PAY[method];
+    if (!cfg || !cfg.on || !cfg.prefill || !cfg.handle) return null;
+
+    var amt = decimal(amountCents);
+    var note = encodeURIComponent('Mayja Skin — ' + EVENT.name);
+
+    if (method === 'venmo') {
+      return 'https://venmo.com/' + encodeURIComponent(cfg.handle) +
+             '?txn=pay&amount=' + amt + '&note=' + note;
+    }
+    if (method === 'cashapp') {
+      // cash.app/$cashtag/12.34 — the handle is stored without the $.
+      return 'https://cash.app/$' + encodeURIComponent(cfg.handle.replace(/^\$/, '')) + '/' + amt;
+    }
+    if (method === 'paypal') {
+      return 'https://paypal.me/' + encodeURIComponent(cfg.handle) + '/' + amt + 'USD';
+    }
+    return null;
+  }
+
+  /** Lanes to show at checkout, fast ones (amount pre-filled) first. */
+  function lanes(amountCents) {
+    return Object.keys(PAY)
+      .filter(function (k) { return PAY[k].on; })
+      .map(function (k) {
+        return {
+          k: k, label: PAY[k].label, handle: PAY[k].handle,
+          url: payUrl(k, amountCents)
+        };
+      })
+      .sort(function (a, b) { return (b.url ? 1 : 0) - (a.url ? 1 : 0); });
+  }
+
+  /* --------------------------------------------------------------- orders */
+
+  function deviceLabel() { return lsGet(DEVICE_KEY, '') || ''; }
+  function setDeviceLabel(v) { lsSet(DEVICE_KEY, String(v || '').slice(0, 40)); }
+
+  /* Random enough that two phones ringing up the same basket in the same
+   * second still produce different ids, and stable once generated so a retry
+   * is recognised as the same order rather than a second sale. */
+  function newOrderId() {
+    return 'o-' + Date.now().toString(36) + '-' +
+           Math.random().toString(36).slice(2, 8);
+  }
+
+  /** Build the row that goes to Supabase. Shape matches the table exactly. */
+  function buildOrder(opts) {
+    var t = totals();
+    return {
+      client_order_id: newOrderId(),
+      event: EVENT.id,
+      customer_name: opts.name || null,
+      customer_email: opts.email || null,
+      customer_phone: opts.phone || null,
+      marketing_opt_in: !!opts.optIn,
+      items: t.lines.map(function (l) {
+        return { id: l.id, n: l.n, qty: l.qty, unit: l.p };
+      }),
+      item_count: t.count,
+      total: Number(decimal(t.total)),
+      payment_method: opts.method || null,
+      note: opts.note || null,
+      device_label: deviceLabel() || null
+    };
+  }
+
+  /* ----------------------------------------------------------- the queue */
+
+  /* Every order is written to the queue before the network is touched, and
+   * only leaves once the database has it. A dead connection, a locked phone
+   * mid-request, a closed tab — the sale survives all of them and goes up on
+   * the next flush. */
+  function queue() { return lsGet(QUEUE_KEY, []) || []; }
+  function setQueue(q) { return lsSet(QUEUE_KEY, q); }
+
+  function enqueue(row) {
+    var q = queue();
+    q.push(row);
+    return setQueue(q);
+  }
+
+  function dequeue(clientOrderId) {
+    setQueue(queue().filter(function (r) {
+      return r.client_order_id !== clientOrderId;
+    }));
+  }
+
+  function pendingCount() { return queue().length; }
+
+  /* ------------------------------------------------------------- network */
+
+  function post(path, row) {
+    return window.fetch(SUPABASE.url + '/rest/v1/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE.key,
+        'Authorization': 'Bearer ' + SUPABASE.key,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(row)
+    });
+  }
+
+  /**
+   * Send one row. Resolves true when the database has it.
+   *
+   * A 409 is a duplicate client_order_id, which means an earlier attempt
+   * actually landed and we never saw the reply — that is a success, not a
+   * failure, and retrying it forever would be the real bug.
+   */
+  function send(path, row) {
+    if (!window.fetch) return Promise.resolve(false);
+    return post(path, row).then(function (res) {
+      if (res.ok || res.status === 409) return true;
+      return false;
+    }).catch(function () { return false; });
+  }
+
+  /** Push everything waiting. Stops at the first failure so order is kept. */
+  function flush() {
+    var q = queue();
+    if (!q.length) return Promise.resolve(0);
+
+    var sent = 0;
+    return q.reduce(function (chain, row) {
+      return chain.then(function (keepGoing) {
+        if (!keepGoing) return false;
+        return send('orders', row).then(function (ok) {
+          if (ok) { dequeue(row.client_order_id); sent++; }
+          return ok;
+        });
+      });
+    }, Promise.resolve(true)).then(function () { return sent; });
+  }
+
+  /**
+   * Record a sale. The order is queued first, so this resolves fast and the
+   * seller can move to the next customer whether or not the network answered.
+   */
+  function recordOrder(opts) {
+    var row = buildOrder(opts);
+    var queued = enqueue(row);
+    clear();
+
+    var contact = null;
+    if (opts.optIn && (opts.email || opts.phone)) {
+      contact = {
+        client_contact_id: row.client_order_id + '-c',
+        event: EVENT.id,
+        name: opts.name || null,
+        email: opts.email || null,
+        phone: opts.phone || null,
+        source: 'purchase',
+        marketing_opt_in: true
+      };
+    }
+
+    return send('orders', row).then(function (ok) {
+      if (ok) dequeue(row.client_order_id);
+      if (contact) send('contacts', contact);
+      return { ok: ok, queued: queued, order: row };
+    });
+  }
+
+  /** A list signup with no purchase behind it. */
+  function recordContact(opts) {
+    var contact = {
+      client_contact_id: 'c-' + Date.now().toString(36) + '-' +
+                         Math.random().toString(36).slice(2, 8),
+      event: EVENT.id,
+      name: opts.name || null,
+      email: opts.email || null,
+      phone: opts.phone || null,
+      source: opts.source || 'signup',
+      marketing_opt_in: true
+    };
+    return send('contacts', contact);
+  }
+
+  /* ------------------------------------------------------------- takings */
+
+  /**
+   * Tonight's totals across every phone, straight from the database.
+   *
+   * This is a SECURITY DEFINER function that returns counts and revenue only.
+   * It is the one thing the app can read, and deliberately so: there is no
+   * policy anywhere that would let this key pull a customer list back out.
+   */
+  function eventTotals() {
+    if (!window.fetch) return Promise.resolve(null);
+    return window.fetch(SUPABASE.url + '/rest/v1/rpc/event_totals', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE.key,
+        'Authorization': 'Bearer ' + SUPABASE.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ event_key: EVENT.id })
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /* Retry whenever the phone finds signal again. */
+  if (window.addEventListener) {
+    window.addEventListener('online', function () { flush(); });
+  }
+
+  return {
+    money: money, decimal: decimal, cents: cents,
+    cart: function () { return cart; },
+    add: add, clear: clear, lines: lines, totals: totals,
+    payUrl: payUrl, lanes: lanes,
+    recordOrder: recordOrder, recordContact: recordContact,
+    flush: flush, pendingCount: pendingCount,
+    deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
+    eventTotals: eventTotals
+  };
+}());

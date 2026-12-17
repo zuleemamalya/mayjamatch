@@ -1,5 +1,9 @@
 /**
- * Your Mayja Match — festival matching dashboard.
+ * Mayja Skin — Red Hot Holiday Scent Soirée.
+ *
+ * A matcher and a till in one app: find the scent, ring up the basket, take
+ * the money with the amount already in the code, and put the customer on
+ * Madonna's list before she walks away.
  *
  * Plain ES5-flavoured JS, no build step: staff open index.html on a phone or
  * tablet at the booth and it runs. Rendering is string templates + innerHTML
@@ -15,7 +19,10 @@
   var D = window.MAYJA;
   var FAMS = D.FAMS, SCENTS = D.SCENTS, DUPES = D.DUPES, LAYER = D.LAYER,
       CHIPS = D.CHIPS, QUICK = D.QUICK, TRICKS = D.TRICKS, FORMULA = D.FORMULA,
-      PRICES = D.PRICES, byId = D.byId;
+      byId = D.byId, PRODUCTS = D.PRODUCTS, CATS = D.CATS,
+      TAX = D.TAX, PAY = D.PAY, EVENT = D.EVENT;
+
+  var S = window.MayjaStore;
 
   var IMG = 'assets/img/';
 
@@ -55,9 +62,20 @@
     chips: [],
     resultIds: [],
     matchNote: '',
-    cart: {},          // price-list index -> quantity
-    payOpen: false,
-    joinOpen: false
+    joinOpen: false,
+
+    /* The checkout walks forward through cart -> pay -> capture -> done.
+     * `method` is null until a lane is picked, so the pay step knows whether
+     * to show the lane list or the chosen lane's code. */
+    checkout: {
+      step: 'cart', method: null,
+      name: '', email: '', phone: '', optIn: true,
+      saving: false, synced: false, lastOrder: null
+    },
+
+    /* Shown on the staff screen so a seller can see nothing is stranded. */
+    pending: 0,
+    takings: null
   };
 
   /* ---------------------------------------------------------------- utils */
@@ -160,7 +178,7 @@
     '<main class="screen screen--home">' +
       '<section class="hero">' +
         '<div class="hero-glow"></div>' +
-        '<div class="eyebrow">SEPT 4–6 · AFRO+ FEST</div>' +
+        '<div class="eyebrow">DEC 19 · RED HOT HOLIDAY SCENT SOIRÉE</div>' +
         // One heading for the whole name, so "Your Mayja Match" reads as a
         // single title rather than three unrelated blocks.
         '<h1 class="lockup">' +
@@ -309,9 +327,9 @@
   function resultsScreen() {
     var G = g();
     var cards = scentCards(state.resultIds).map(function (r) {
-      var bg = 'linear-gradient(160deg, ' + r.c[1] + '2e 0%, #120d07 45%),' +
+      var bg = 'linear-gradient(160deg, ' + r.c[1] + '2e 0%, #150a09 45%),' +
                'radial-gradient(110% 90% at 88% -10%, ' + r.c[0] + '55, transparent 55%),' +
-               'radial-gradient(80% 90% at -10% 110%, ' + r.c[2] + '33, transparent 60%), #120d07';
+               'radial-gradient(80% 90% at -10% 110%, ' + r.c[2] + '33, transparent 60%), #150a09';
       return '' +
         '<article class="match" data-anim style="background:' + bg + '">' +
           '<div class="match__inner">' +
@@ -350,7 +368,7 @@
 
       '<div class="result-actions">' +
         '<button class="btn-ghost" data-nav="quiz">TRY AGAIN</button>' +
-        '<button class="btn-gold btn-gold--lift" data-open="pay">CHECK OUT ✦</button>' +
+        '<button class="btn-gold btn-gold--lift" data-nav="sell">RING IT UP ✦</button>' +
       '</div>' +
 
       '<section class="save-card" data-anim>' +
@@ -365,7 +383,7 @@
     var G = g();
     var list = famsFor(state.gender).map(function (k) {
       var F = FAMS[k];
-      var bg = 'linear-gradient(150deg, ' + F.c[1] + '1f 0%, #120d07 50%), #120d07';
+      var bg = 'linear-gradient(150deg, ' + F.c[1] + '1f 0%, #150a09 50%), #150a09';
       var blob = 'radial-gradient(circle, ' + F.c[0] + '2b, transparent 70%)';
       return '' +
         '<section class="family" data-anim style="background:' + bg + '">' +
@@ -458,6 +476,47 @@
       '<p class="screen-sub" style="margin:6px 0 20px">Don’t just list notes — ask: ' +
         '<em>“Do you like sweet, fruity, floral, warm, or fresh?”</em> Then go straight to the family.</p>' +
 
+      // Tonight's numbers sit above the selling aids: it is the first thing
+      // anyone picks the phone up to check.
+      '<section class="tonight">' +
+        '<div class="tonight__head">' +
+          '<h3>Tonight</h3>' +
+          '<button class="link-btn" data-refresh-takings>REFRESH</button>' +
+        '</div>' +
+        (state.takings
+          ? '<div class="tonight__grid">' +
+              '<div class="stat"><span class="stat__v">' +
+                money(S.cents(Number(state.takings.revenue || 0))) +
+                '</span><span class="stat__k">taken</span></div>' +
+              '<div class="stat"><span class="stat__v">' +
+                esc(state.takings.order_count || 0) +
+                '</span><span class="stat__k">sales</span></div>' +
+              '<div class="stat"><span class="stat__v">' +
+                esc(state.takings.items_sold || 0) +
+                '</span><span class="stat__k">items</span></div>' +
+              '<div class="stat"><span class="stat__v">' +
+                esc(state.takings.contact_count || 0) +
+                '</span><span class="stat__k">on the list</span></div>' +
+            '</div>'
+          : '<p class="tonight__wait">Tap refresh to pull the totals for every ' +
+            'phone selling tonight.</p>') +
+
+        (state.pending
+          ? '<div class="tonight__queue">' + state.pending +
+            (state.pending === 1 ? ' sale is' : ' sales are') +
+            ' still on this phone, waiting for signal. They upload by themselves.</div>'
+          : '') +
+
+        '<label class="field field--inline">' +
+          '<span class="field__label">This phone</span>' +
+          '<input class="field__input" id="device-label" type="text"' +
+            ' autocapitalize="words" placeholder="e.g. Front table"' +
+            ' value="' + esc(S.deviceLabel()) + '">' +
+        '</label>' +
+        '<p class="tonight__hint">Naming the phone tags every sale from it, so ' +
+          'Madonna can see which table did what afterwards.</p>' +
+      '</section>' +
+
       // The lookup table leads: it is what staff reach for mid-conversation.
       // The full family sheets sit below for when there is time to browse.
       '<section class="quick">' +
@@ -471,77 +530,289 @@
     '</main>';
   }
 
-  /** Dollar amount from a price string like "$30". */
-  function amount(p) { return parseFloat(String(p).replace(/[^0-9.]/g, '')) || 0; }
+  /* ------------------------------------------------------------- selling */
 
-  function money(n) {
-    return '$' + (n % 1 === 0 ? n : n.toFixed(2));
+  function money(c) { return S.money(c); }
+
+  /** A QR with the amount already inside it, drawn as scalable vector. */
+  function qrSvg(text) {
+    if (!window.qrcode) return '';
+    try {
+      var qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    } catch (e) { return ''; }
   }
 
-  function cartTotals() {
-    var count = 0, total = 0;
-    Object.keys(state.cart).forEach(function (i) {
-      var qty = state.cart[i];
-      count += qty;
-      total += qty * amount(PRICES[i][1]);
-    });
-    return { count: count, total: total };
-  }
+  /* The till. Tap a product to ring it up; the running total rides along
+   * under the header so a seller never loses sight of it mid-conversation. */
+  function sellScreen() {
+    var t = S.totals();
+    var cart = S.cart();
 
-  /* The price list doubles as the till: tap a line to ring it up, and the
-   * running total stays pinned under the header while the list scrolls. */
-  function pricesScreen() {
-    var t = cartTotals();
-
-    var rows = PRICES.map(function (p, i) {
-      var qty = state.cart[i] || 0;
+    var groups = CATS.map(function (cat) {
+      var items = PRODUCTS.filter(function (p) { return p.c === cat.k; });
+      if (!items.length) return '';
       return '' +
-        '<div class="price-row' + (qty ? ' is-on' : '') + '">' +
-          '<button class="price-row__add" data-add="' + i + '"' +
-            ' aria-label="Add ' + esc(p[0]) + ', ' + esc(p[1]) + '">' +
-            '<span class="price-row__n">' + esc(p[0]) + '</span>' +
-            '<span class="price-row__dots"></span>' +
-            '<span class="price-row__p">' + esc(p[1]) + '</span>' +
-          '</button>' +
-          '<div class="price-row__step">' +
-            (qty
-              ? '<button class="price-row__sub" data-sub="' + i + '"' +
-                  ' aria-label="Remove one ' + esc(p[0]) + '">−</button>' +
-                '<span class="price-row__qty">' + qty + '</span>'
-              : '') +
-          '</div>' +
-        '</div>';
+        '<section class="sell-group">' +
+          '<h3 class="sell-group__head">' + esc(cat.label) + '</h3>' +
+          '<div class="sell-grid">' + items.map(function (p) {
+            var qty = cart[p.id] || 0;
+            return '' +
+              '<div class="sell-item' + (qty ? ' is-on' : '') + '">' +
+                '<button class="sell-item__add" data-add="' + esc(p.id) + '"' +
+                  ' aria-label="Add ' + esc(p.n) + ', ' + money(S.cents(p.p)) + '">' +
+                  '<span class="sell-item__n">' + esc(p.n) + '</span>' +
+                  '<span class="sell-item__p">' + money(S.cents(p.p)) + '</span>' +
+                '</button>' +
+                (qty
+                  ? '<div class="sell-item__step">' +
+                      '<button class="step-btn" data-sub="' + esc(p.id) + '"' +
+                        ' aria-label="Remove one ' + esc(p.n) + '">&minus;</button>' +
+                      '<span class="sell-item__qty">' + qty + '</span>' +
+                      '<button class="step-btn" data-add="' + esc(p.id) + '"' +
+                        ' aria-label="Add another ' + esc(p.n) + '">+</button>' +
+                    '</div>'
+                  : '') +
+              '</div>';
+          }).join('') + '</div>' +
+        '</section>';
     }).join('');
 
     return '' +
     '<main class="screen screen--sub">' +
-      '<div class="price-head">' +
-        '<div>' +
-          '<h2 class="screen-title screen-title--flush">Price List</h2>' +
-          '<p class="screen-sub" style="margin:0">Tap a line to add it up.</p>' +
-        '</div>' +
-      '</div>' +
+      '<h2 class="screen-title screen-title--flush">Ring it up</h2>' +
+      '<p class="screen-sub" style="margin:0 0 14px">Tap anything to add it. The total already ' +
+        'includes Maryland tax.</p>' +
 
+      /* One money figure, everywhere: the tax-inclusive total is what the
+       * seller actually asks for, so it is what the till and the PAY button
+       * both show. The subtotal is only broken out at checkout. */
       '<div class="tally" role="status" aria-live="polite">' +
         '<div class="tally__count">' +
-          (t.count ? t.count + (t.count === 1 ? ' item' : ' items') : 'Nothing added yet') +
+          (t.count
+            ? t.count + (t.count === 1 ? ' item' : ' items') +
+              '<span class="tally__tax">incl. ' + money(t.tax) + ' tax</span>'
+            : 'Nothing added yet') +
         '</div>' +
         '<div class="tally__right">' +
           '<div class="tally__total">' + money(t.total) + '</div>' +
-          (t.count ? '<button class="tally__clear" data-clear>CLEAR</button>' : '') +
+          (t.count
+            ? '<button class="tally__go" data-nav="checkout">CHECK OUT &rarr;</button>'
+            : '') +
         '</div>' +
       '</div>' +
 
-      '<section class="price-card">' + rows + '</section>' +
-      '<p class="price-note">All natural, thoughtfully crafted, intentional improvement ' +
-        'of your skin. Carefully sourced &amp; incorporating all things amazing. ' +
-        '<span>Indulge your senses.</span></p>' +
+      groups +
+
+      (D.PENDING.some(function (x) { return !x.on; })
+        ? '<p class="price-note">Advent calendar, holiday bundles and gift wrapping switch ' +
+          'on the moment Madonna sends her prices.</p>'
+        : '') +
+    '</main>';
+  }
+
+  /* --------------------------------------------------------- checkout */
+
+  function coCart() {
+    var t = S.totals();
+
+    if (!t.count) {
+      return '' +
+        '<div class="empty">' +
+          '<div class="empty__title">Nothing in the basket yet.</div>' +
+          '<p>Add what she is buying and the total appears here.</p>' +
+          '<button class="btn-gold" data-nav="sell">RING IT UP</button>' +
+        '</div>';
+    }
+
+    var rows = t.lines.map(function (l) {
+      return '' +
+        '<div class="co-line">' +
+          '<div class="co-line__main">' +
+            '<span class="co-line__n">' + esc(l.n) + '</span>' +
+            '<span class="co-line__unit">' + money(S.cents(l.p)) + ' each</span>' +
+          '</div>' +
+          '<div class="co-line__step">' +
+            '<button class="step-btn" data-sub="' + esc(l.id) + '"' +
+              ' aria-label="Remove one ' + esc(l.n) + '">&minus;</button>' +
+            '<span class="co-line__qty">' + l.qty + '</span>' +
+            '<button class="step-btn" data-add="' + esc(l.id) + '"' +
+              ' aria-label="Add another ' + esc(l.n) + '">+</button>' +
+          '</div>' +
+          '<div class="co-line__sub">' + money(l.sub) + '</div>' +
+        '</div>';
+    }).join('');
+
+    return '' +
+      '<section class="co-card">' + rows + '</section>' +
+      '<section class="co-sums">' +
+        '<div class="co-sum"><span>Subtotal</span><span>' + money(t.subtotal) + '</span></div>' +
+        '<div class="co-sum"><span>' + esc(TAX.label) + '</span><span>' + money(t.tax) + '</span></div>' +
+        '<div class="co-sum co-sum--total"><span>Total</span><span>' + money(t.total) + '</span></div>' +
+      '</section>' +
+      '<div class="co-actions">' +
+        '<button class="btn-ghost" data-clear>CLEAR</button>' +
+        '<button class="btn-gold btn-gold--lift" data-co-step="pay">TAKE PAYMENT &rarr;</button>' +
+      '</div>';
+  }
+
+  function coPay() {
+    var t = S.totals();
+    var co = state.checkout;
+    var chosen = co.method;
+
+    if (!chosen) {
+      var lanes = S.lanes(t.total);
+      return '' +
+        '<div class="co-amount">' +
+          '<span class="co-amount__label">AMOUNT DUE</span>' +
+          '<span class="co-amount__value">' + money(t.total) + '</span>' +
+          '<span class="co-amount__tax">includes ' + money(t.tax) + ' tax</span>' +
+        '</div>' +
+        '<p class="screen-sub" style="margin:0 0 12px">How is she paying?</p>' +
+        '<div class="lanes">' + lanes.map(function (l) {
+          return '' +
+            '<button class="lane' + (l.url ? ' lane--fast' : '') + '" data-method="' + esc(l.k) + '">' +
+              '<span class="lane__label">' + esc(l.label) + '</span>' +
+              '<span class="lane__note">' +
+                (l.url ? 'Scan &mdash; amount already filled in' : 'Enter the amount by hand') +
+              '</span>' +
+            '</button>';
+        }).join('') + '</div>' +
+        '<div class="co-actions">' +
+          '<button class="btn-ghost" data-co-step="cart">&larr; BASKET</button>' +
+        '</div>';
+    }
+
+    var url = S.payUrl(chosen, t.total);
+    var cfg = PAY[chosen];
+    var body;
+
+    if (url) {
+      body = '' +
+        '<div class="qr-panel">' +
+          '<div class="qr-panel__code">' + qrSvg(url) + '</div>' +
+          '<div class="qr-panel__how">Customer scans this. ' + esc(cfg.label) +
+            ' opens with <strong>' + money(t.total) + '</strong> already in it.</div>' +
+        '</div>' +
+        '<a class="tap-link tap-link--block" href="' + esc(url) + '">' +
+          'Or open ' + esc(cfg.label) + ' on this phone</a>';
+    } else if (chosen === 'cash') {
+      body = '<div class="pay-manual"><div class="pay-manual__big">' + money(t.total) + '</div>' +
+             '<div class="pay-manual__note">Take cash and tap paid.</div></div>';
+    } else if (chosen === 'zelle') {
+      /* Zelle refuses to carry an amount in a link, so her code can only open
+       * Zelle on the right person. The figure to type sits beside it. */
+      body = '' +
+        '<div class="qr-panel">' +
+          '<img class="qr-panel__img" src="' + IMG + 'qr-zelle.png"' +
+            ' alt="Zelle code for Madonna Campbell">' +
+          '<div class="qr-panel__how">Scan to open Zelle on Madonna, then type ' +
+            '<strong>' + money(t.total) + '</strong>. Zelle will not accept an ' +
+            'amount from a code.</div>' +
+        '</div>' +
+        '<div class="pay-manual" style="margin-top:12px">' +
+          '<div class="pay-manual__big">' + money(t.total) + '</div>' +
+          '<div class="pay-manual__note">Or send by hand to <strong>' +
+            esc(cfg.handle) + '</strong>.</div>' +
+        '</div>';
+    } else {
+      body = '' +
+        '<div class="pay-manual">' +
+          '<div class="pay-manual__big">' + money(t.total) + '</div>' +
+          '<div class="pay-manual__note">' + esc(cfg.label) + ' cannot carry an amount in a code. ' +
+            'Send to <strong>' + esc(cfg.handle) + '</strong> and type the total above.</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="co-amount co-amount--tight">' +
+        '<span class="co-amount__label">' + esc(cfg.label).toUpperCase() + '</span>' +
+        '<span class="co-amount__value">' + money(t.total) + '</span>' +
+      '</div>' +
+      body +
+      '<div class="co-actions">' +
+        '<button class="btn-ghost" data-method-clear>&larr; CHANGE</button>' +
+        '<button class="btn-gold btn-gold--lift" data-co-step="capture">PAID &check;</button>' +
+      '</div>';
+  }
+
+  function coCapture() {
+    var co = state.checkout;
+    return '' +
+      '<h3 class="co-h">Add her to the list</h3>' +
+      '<p class="screen-sub" style="margin:0 0 16px">So Madonna can thank her and tell her ' +
+        'what is coming next. One field is enough.</p>' +
+      '<div class="capture">' +
+        '<label class="field">' +
+          '<span class="field__label">Name</span>' +
+          '<input class="field__input" id="cap-name" type="text" autocomplete="name"' +
+            ' autocapitalize="words" value="' + esc(co.name) + '" placeholder="First name is fine">' +
+        '</label>' +
+        '<label class="field">' +
+          '<span class="field__label">Email</span>' +
+          '<input class="field__input" id="cap-email" type="email" autocomplete="email"' +
+            ' autocapitalize="off" spellcheck="false" inputmode="email"' +
+            ' value="' + esc(co.email) + '" placeholder="name@email.com">' +
+        '</label>' +
+        '<label class="field">' +
+          '<span class="field__label">Phone</span>' +
+          '<input class="field__input" id="cap-phone" type="tel" autocomplete="tel"' +
+            ' inputmode="tel" value="' + esc(co.phone) + '" placeholder="410-555-0100">' +
+        '</label>' +
+        '<button class="optin" data-optin aria-pressed="' + co.optIn + '">' +
+          '<span class="optin__box" aria-hidden="true">' + (co.optIn ? '&check;' : '') + '</span>' +
+          '<span class="optin__text">Happy to hear about new drops and offers</span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="co-actions">' +
+        '<button class="btn-ghost" data-co-save="skip">SKIP</button>' +
+        '<button class="btn-gold btn-gold--lift" data-co-save="save">' +
+          (co.saving ? 'SAVING&hellip;' : 'SAVE &amp; FINISH') + '</button>' +
+      '</div>';
+  }
+
+  function coDone() {
+    var o = state.checkout.lastOrder || {};
+    var synced = state.checkout.synced;
+    return '' +
+      '<div class="done">' +
+        '<div class="done__mark" aria-hidden="true">&check;</div>' +
+        '<h3 class="done__title">Sale recorded</h3>' +
+        '<div class="done__total">' + money(S.cents(o.total || 0)) + '</div>' +
+        '<p class="done__meta">' +
+          (o.item_count || 0) + (o.item_count === 1 ? ' item' : ' items') +
+          (o.payment_method ? ' &middot; ' + esc(PAY[o.payment_method] ? PAY[o.payment_method].label : o.payment_method) : '') +
+        '</p>' +
+        '<p class="done__sync">' + (synced
+          ? 'Saved to Madonna&rsquo;s list.'
+          : 'Saved on this phone &mdash; it uploads by itself when signal comes back.') +
+        '</p>' +
+      '</div>' +
+      '<div class="co-actions">' +
+        '<button class="btn-gold btn-gold--lift btn-wide" data-new-sale>NEXT CUSTOMER &rarr;</button>' +
+      '</div>';
+  }
+
+  var CO_STEPS = { cart: coCart, pay: coPay, capture: coCapture, done: coDone };
+
+  function checkoutScreen() {
+    var step = state.checkout.step;
+    var titles = { cart: 'Checkout', pay: 'Payment', capture: 'Almost done', done: 'Done' };
+    return '' +
+    '<main class="screen screen--sub">' +
+      '<button class="btn-back" data-nav="sell">&larr; BACK TO TILL</button>' +
+      '<h2 class="screen-title">' + esc(titles[step] || 'Checkout') + '</h2>' +
+      (CO_STEPS[step] || coCart)() +
     '</main>';
   }
 
   var SCREENS = {
     home: homeScreen, search: searchScreen, quiz: quizScreen,
-    results: resultsScreen, fams: famsScreen, cheat: cheatScreen, prices: pricesScreen
+    results: resultsScreen, fams: famsScreen, cheat: cheatScreen,
+    sell: sellScreen, checkout: checkoutScreen
   };
 
   /* ------------------------------------------------------------ chrome */
@@ -552,7 +823,7 @@
     '<header class="masthead">' +
       '<button class="brand" data-nav="home" aria-label="Your Mayja Match — home">' +
         '<img class="brand__logo" src="' + IMG + 'mayja-logo.png" alt="Mayja Skin">' +
-        '<span class="fest-tag fest-tag--glow">× AFRO+ FEST</span>' +
+        '<span class="fest-tag fest-tag--glow">RED HOT HOLIDAY</span>' +
       '</button>' +
       '<div class="gender-switch" role="group" aria-label="Shopping for">' +
         '<button data-gender="her" aria-pressed="' + isHer + '">HER</button>' +
@@ -565,7 +836,7 @@
     { k: 'home',   label: 'MATCH',    icon: '✦' },
     { k: 'fams',   label: 'FAMILIES', icon: '❋' },
     { k: 'cheat',  label: 'STAFF',    icon: '♛' },
-    { k: 'prices', label: 'PRICES',   icon: '♢' }
+    { k: 'sell',   label: 'SELL',     icon: '♢' }
   ];
 
   function tab(t) {
@@ -583,7 +854,16 @@
       '<div class="tabbar__inner">' +
         tab(TABS[0]) + tab(TABS[1]) +
         '<div class="pay-slot">' +
-          '<button class="pay-fab" data-open="pay">PAY</button>' +
+          (function () {
+            var t = S.totals();
+            return '<button class="pay-fab' + (t.count ? ' pay-fab--live' : '') + '"' +
+              ' data-nav="checkout"' +
+              (t.count ? ' aria-label="Checkout, ' + t.count + ' items, ' + money(t.total) + '"' : '') + '>' +
+              (t.count ? money(t.total) : 'PAY') +
+              (t.count ? '<span class="pay-fab__n">' + t.count +
+                         (t.count === 1 ? ' ITEM' : ' ITEMS') + '</span>' : '') +
+            '</button>';
+          }()) +
         '</div>' +
         tab(TABS[2]) + tab(TABS[3]) +
       '</div>' +
@@ -601,50 +881,6 @@
         '<h3 id="join-title">Join the Mayja list</h3>' +
         '<p>New drops, festival-only deals, and your match saved for later.</p>' +
         smsScan('lg') +
-      '</div>' +
-    '</div>';
-  }
-
-  function paySheet() {
-    return '' +
-    '<div class="scrim scrim--bottom" data-close="pay">' +
-      '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pay-title">' +
-        '<div class="sheet__head">' +
-          '<h3 id="pay-title">Fast Checkout ✦</h3>' +
-          '<button class="btn-close" data-close="pay" aria-label="Close checkout">✕</button>' +
-        '</div>' +
-        '<p class="sheet__sub">Scan a code or use the number — checkout in seconds.</p>' +
-        '<div class="pay-grid">' +
-          '<div class="pay-card pay-card--qr">' +
-            '<div class="pay-card__label pay-card__label--venmo">VENMO</div>' +
-            '<img class="pay-card__qr" src="' + IMG + 'qr-venmo.png" alt="Venmo QR code for @Madonna-Campbell">' +
-            '<div class="pay-card__handle">@Madonna-Campbell</div>' +
-            '<div class="pay-card__meta">Madonna Campbell</div>' +
-            '<a class="tap-link" href="' + VENMO_URL + '">OPEN VENMO APP</a>' +
-          '</div>' +
-          '<div class="pay-card pay-card--qr">' +
-            '<div class="pay-card__label pay-card__label--zelle">ZELLE</div>' +
-            '<img class="pay-card__qr" src="' + IMG + 'qr-zelle.png" alt="Zelle QR code for Madonna Campbell">' +
-            // Note: the code itself credits madonnacampbell6@gmail.com. This
-            // number is what the design specified for anyone paying by hand.
-            '<div class="pay-card__handle">410-841-9918</div>' +
-            '<div class="pay-card__meta">Madonna Campbell</div>' +
-            '<a class="tap-link" href="' + ZELLE_URL + '">OPEN ZELLE APP</a>' +
-          '</div>' +
-        '</div>' +
-        '<div class="pay-grid pay-grid--half">' +
-          '<div class="pay-card">' +
-            '<div class="pay-card__label pay-card__label--gold">APPLE PAY</div>' +
-            '<div class="pay-card__value">410-841-9918</div>' +
-            '<div class="pay-card__meta">+$2 convenience</div>' +
-          '</div>' +
-          '<div class="pay-card">' +
-            '<div class="pay-card__label pay-card__label--gold">TAP TO PAY</div>' +
-            '<div class="pay-card__value">Wallet · contactless</div>' +
-            '<div class="pay-card__meta">Ask staff to start it</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="sheet__sign">Madonna Campbell — CEO, Mayja Skin</div>' +
       '</div>' +
     '</div>';
   }
@@ -675,7 +911,7 @@
   function render() {
     if (io) { io.disconnect(); io = null; }
 
-    var overlay = state.payOpen ? paySheet() : (state.joinOpen ? joinModal() : '');
+    var overlay = state.joinOpen ? joinModal() : '';
     document.body.style.overflow = overlay ? 'hidden' : '';
 
     root.innerHTML =
@@ -770,17 +1006,67 @@
     go('results', { resultIds: d.m, matchNote: 'MATCHED TO ' + d.n.toUpperCase() });
   }
 
-  /** Ring an item up or take one off; zero quantities drop out of the cart. */
-  function addToCart(index, delta) {
-    var cart = Object.assign({}, state.cart);
-    var qty = (cart[index] || 0) + delta;
-    if (qty > 0) cart[index] = qty;
-    else delete cart[index];
-    set({ cart: cart });
+  /** Ring an item up or take one off. The store owns the cart; this just
+   *  repaints afterwards. */
+  function addToCart(id, delta) {
+    S.add(id, delta);
+    set({});
+  }
+
+  function co(patch) {
+    set({ checkout: Object.assign({}, state.checkout, patch) });
+  }
+
+  /** Walk the checkout to a step, keeping the page at the top. */
+  function coStep(step) {
+    co({ step: step });
+    window.scrollTo(0, 0);
+  }
+
+  /**
+   * Finish the sale. The store queues the order before it tries the network,
+   * so this resolves whether or not the venue wifi is having a moment — the
+   * seller is never left waiting on a spinner with a customer in front of them.
+   */
+  function finishSale(withDetails) {
+    if (state.checkout.saving) return;
+    var c = state.checkout;
+    co({ saving: true });
+
+    S.recordOrder({
+      method: c.method,
+      name:  withDetails ? c.name.trim()  : '',
+      email: withDetails ? c.email.trim() : '',
+      phone: withDetails ? c.phone.trim() : '',
+      optIn: withDetails ? c.optIn : false
+    }).then(function (res) {
+      set({
+        pending: S.pendingCount(),
+        checkout: Object.assign({}, state.checkout, {
+          step: 'done', saving: false, synced: res.ok, lastOrder: res.order,
+          name: '', email: '', phone: '', optIn: true
+        })
+      });
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function newSale() {
+    S.clear();
+    co({ step: 'cart', method: null, lastOrder: null, synced: false });
+    go('sell');
+  }
+
+  /** Pull tonight's takings. Aggregates only — no customer ever comes back. */
+  function loadTakings() {
+    S.eventTotals().then(function (rows) {
+      var t = rows && rows.length ? rows[0] : null;
+      if (t) set({ takings: t, pending: S.pendingCount() });
+    });
   }
 
   function closeOverlays() {
-    if (state.payOpen || state.joinOpen) set({ payOpen: false, joinOpen: false });
+    if (state.joinOpen) set({ joinOpen: false });
   }
 
   /* --------------------------------------------------------------- events */
@@ -796,10 +1082,7 @@
     }
 
     el = e.target.closest('[data-open]');
-    if (el) {
-      set(el.getAttribute('data-open') === 'pay' ? { payOpen: true } : { joinOpen: true });
-      return;
-    }
+    if (el) { set({ joinOpen: true }); return; }
 
     el = e.target.closest('[data-sub]');
     if (el) { addToCart(el.getAttribute('data-sub'), -1); return; }
@@ -807,12 +1090,39 @@
     el = e.target.closest('[data-add]');
     if (el) { addToCart(el.getAttribute('data-add'), 1); return; }
 
-    if (e.target.closest('[data-clear]')) { set({ cart: {} }); return; }
+    if (e.target.closest('[data-clear]')) {
+      S.clear();
+      set({ checkout: Object.assign({}, state.checkout, { step: 'cart', method: null }) });
+      return;
+    }
+
+    el = e.target.closest('[data-co-step]');
+    if (el) { coStep(el.getAttribute('data-co-step')); return; }
+
+    el = e.target.closest('[data-method]');
+    if (el) { co({ method: el.getAttribute('data-method') }); return; }
+
+    if (e.target.closest('[data-method-clear]')) { co({ method: null }); return; }
+
+    if (e.target.closest('[data-optin]')) { co({ optIn: !state.checkout.optIn }); return; }
+
+    el = e.target.closest('[data-co-save]');
+    if (el) { finishSale(el.getAttribute('data-co-save') === 'save'); return; }
+
+    if (e.target.closest('[data-new-sale]')) { newSale(); return; }
+
+    if (e.target.closest('[data-refresh-takings]')) { loadTakings(); return; }
 
     el = e.target.closest('[data-nav]');
     if (el) {
       var to = el.getAttribute('data-nav');
-      go(to, to === 'search' ? { query: '' } : to === 'quiz' ? { quizFam: null, chips: [] } : null);
+      var patch = to === 'search' ? { query: '' }
+                : to === 'quiz'   ? { quizFam: null, chips: [] }
+                : null;
+      if (to === 'checkout' && state.checkout.step === 'done') {
+        patch = { checkout: Object.assign({}, state.checkout, { step: 'cart', method: null }) };
+      }
+      go(to, patch);
       return;
     }
 
@@ -845,10 +1155,28 @@
     if (e.target.closest('[data-see-match]')) { revealMatches(); return; }
   });
 
+  var CAPTURE_FIELDS = { 'cap-name': 'name', 'cap-email': 'email', 'cap-phone': 'phone' };
+
   root.addEventListener('input', function (e) {
     if (e.target.id === 'scent-search') {
       poke({ query: e.target.value });
       renderHits();
+      return;
+    }
+
+    /* Capture fields and the device label are stored without a repaint. The
+     * screen shows nothing derived from them, so there is nothing to refresh
+     * and the keyboard stays exactly where it is. */
+    var field = CAPTURE_FIELDS[e.target.id];
+    if (field) {
+      var patch = {};
+      patch[field] = e.target.value;
+      poke({ checkout: Object.assign({}, state.checkout, patch) });
+      return;
+    }
+
+    if (e.target.id === 'device-label') {
+      S.setDeviceLabel(e.target.value);
     }
   });
 
@@ -858,7 +1186,7 @@
 
   // Hardware/browser back closes an overlay first, then walks back a screen.
   window.addEventListener('popstate', function (e) {
-    if (state.payOpen || state.joinOpen) {
+    if (state.joinOpen) {
       closeOverlays();
       pushScreen(state.screen);
       return;
@@ -877,4 +1205,10 @@
     history.replaceState({ screen: state.screen }, '', '#' + state.screen);
   } catch (e) { /* see pushScreen */ }
   render();
+
+  /* A phone that was closed mid-sale, or ran out of signal, still has the
+   * order in its queue. Push it the moment the app opens. */
+  S.flush().then(function (sent) {
+    if (sent) set({ pending: S.pendingCount() });
+  });
 }());

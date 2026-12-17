@@ -267,24 +267,98 @@ window.MAYJA = (function () {
     { n: '4', t: 'CLOSE',                 d: '“Which one smells the most like YOU?” Then: “Wear Mayja Skin. Smell Expensive.”' }
   ];
 
-  var PRICES = [
-    ['Mayja Splash For Him/Her — Small', '$30'],
-    ['Mayja Splash For Him/Her — Large', '$50'],
-    ['Claribel Body Balm 8 oz',          '$25'],
-    ['Exquisite Scalp Food',             '$35'],
-    ['Triple Thickk Butter 8 oz',        '$35'],
-    ['4-Pack Mix Fragrance',             '$75'],
-    ['Lux Oil Roll On',                  '$20'],
-    ['Lux Body Oil',                     '$40'],
-    ['Lux Orchid & Pear Potion',         '$8'],
-    ['Lux Slick Skin Stick',             '$10'],
-    ['Men’s Beard Balm & Oil Combo',     '$45'],
-    ['Deodorizer Spray',                 '$15'],
-    ['Lux Sugar Butter Scrub',           '$30'],
-    ['Ultra Beam Glow Drops',            '$20'],
-    ['Hello Summer Fan',                 '$15'],
-    ['Lux Body Potion',                  '$15']
+  /* ------------------------------------------------------ the soiree
+   *
+   * Everything below is what changes between events. The scent catalogue
+   * above is the brand; this is the night.
+   */
+
+  var EVENT = {
+    id:    'red-hot-holiday-2026',   // must match the `event` default in Supabase
+    name:  'Red Hot Holiday Scent Soiree',
+    pretty: 'Red Hot Holiday Scent Soir\u00e9e',
+    date:  'Saturday, December 19'
+  };
+
+  /* Maryland charges 6% on cosmetics and fragrance. Confirmed with Zuleema. */
+  var TAX = { rate: 0.06, label: 'Maryland sales tax (6%)' };
+
+  /* Stable ids, not row numbers: an order stored tonight still means the same
+   * thing after Madonna adds scents to this list. Prices are plain numbers so
+   * the till never has to parse a dollar sign. */
+  var PRODUCTS = [
+    { id: 'splash-sm',     n: 'Mayja Splash For Him/Her \u2014 Small', p: 30, c: 'fragrance' },
+    { id: 'splash-lg',     n: 'Mayja Splash For Him/Her \u2014 Large', p: 50, c: 'fragrance' },
+    { id: 'mix-4',         n: '4-Pack Mix Fragrance',               p: 75, c: 'fragrance' },
+    { id: 'roll-on',       n: 'Lux Oil Roll On',                    p: 20, c: 'fragrance' },
+    { id: 'body-oil',      n: 'Lux Body Oil',                       p: 40, c: 'fragrance' },
+    { id: 'balm',          n: 'Claribel Body Balm 8 oz',            p: 25, c: 'skin' },
+    { id: 'sugar-scrub',   n: 'Lux Sugar Butter Scrub',             p: 30, c: 'skin' },
+    { id: 'glow-drops',    n: 'Ultra Beam Glow Drops',              p: 20, c: 'skin' },
+    { id: 'body-potion',   n: 'Lux Body Potion',                    p: 15, c: 'skin' },
+    { id: 'slick-stick',   n: 'Lux Slick Skin Stick',               p: 10, c: 'skin' },
+    { id: 'orchid-pear',   n: 'Lux Orchid & Pear Potion',           p: 8,  c: 'skin' },
+    { id: 'scalp-food',    n: 'Exquisite Scalp Food',               p: 35, c: 'hair' },
+    { id: 'triple-thickk', n: 'Triple Thickk Butter 8 oz',          p: 35, c: 'hair' },
+    { id: 'beard-combo',   n: 'Men\u2019s Beard Balm & Oil Combo',   p: 45, c: 'hair' },
+    { id: 'deodorizer',    n: 'Deodorizer Spray',                   p: 15, c: 'extra' },
+    { id: 'fan',           n: 'Hello Summer Fan',                   p: 15, c: 'extra' }
   ];
+
+  /* Waiting on Madonna \u2014 questions 2, 3 and 5 of the PDF. To switch one on:
+   * set `p` to the price and `on` to true. It appears in the SELL grid on the
+   * next load, and nothing else needs touching. */
+  var PENDING = [
+    { id: 'advent',      n: 'Advent Calendar',        p: 0, c: 'holiday', on: false },
+    { id: 'bundle-main', n: 'Holiday Bundle',         p: 0, c: 'holiday', on: false },
+    { id: 'gift-wrap',   n: 'Gift Wrapping',          p: 0, c: 'holiday', on: false }
+  ];
+
+  PENDING.forEach(function (x) { if (x.on && x.p > 0) PRODUCTS.push(x); });
+
+  var CATS = [
+    { k: 'holiday',   label: 'Holiday' },
+    { k: 'fragrance', label: 'Fragrance' },
+    { k: 'skin',      label: 'Skin' },
+    { k: 'hair',      label: 'Hair & Beard' },
+    { k: 'extra',     label: 'Extras' }
+  ];
+
+  var byProduct = {};
+  PRODUCTS.forEach(function (x) { byProduct[x.id] = x; });
+
+  /* How money actually moves tonight.
+   *
+   * `prefill` means the amount can be written into the code, so the customer
+   * scans and the figure is already there \u2014 no typing, no mistakes, no
+   * "wait, how much was it again". Those are the fast lanes.
+   *
+   * Venmo works today because we have Madonna\u2019s handle. Cash App and PayPal
+   * are built and switched off only because we are still waiting on her
+   * $cashtag and paypal.me link (question 6). Fill in `handle` and set
+   * `on: true` and they light up \u2014 no other change needed.
+   *
+   * Zelle cannot carry an amount in a link, by design. It stays manual. */
+  var PAY = {
+    venmo:   { on: true,  label: 'Venmo',    handle: 'Madonna-Campbell', prefill: true },
+    cashapp: { on: false, label: 'Cash App', handle: '',                 prefill: true },
+    paypal:  { on: false, label: 'PayPal',   handle: '',                 prefill: true },
+    zelle:   { on: true,  label: 'Zelle',    handle: '410-841-9918',     prefill: false },
+    cash:    { on: true,  label: 'Cash',     handle: '',                 prefill: false }
+  };
+
+  /* Set once per phone on the STAFF screen, so Madonna can tell her teams
+   * apart in the export afterwards. Sales are not attributed per seller \u2014
+   * this is only a label on the row. */
+  var DEVICE_KEY = 'mayja.device';
+
+  var SUPABASE = {
+    url: 'https://pmkoeojapfedsixyvwto.supabase.co',
+    /* Publishable key. It is meant to ship in the page: the tables are
+     * insert-only, with no policy that can read a customer back out. */
+    key: 'sb_publishable_SJ4NTO4GGNhfgSXDpvAhAQ_I3HEXfEP'
+  };
+
 
   var byId = {};
   SCENTS.forEach(function (s) { byId[s.id] = s; });
@@ -298,7 +372,15 @@ window.MAYJA = (function () {
     QUICK: QUICK,
     TRICKS: TRICKS,
     FORMULA: FORMULA,
-    PRICES: PRICES,
+    EVENT: EVENT,
+    TAX: TAX,
+    PRODUCTS: PRODUCTS,
+    PENDING: PENDING,
+    CATS: CATS,
+    byProduct: byProduct,
+    PAY: PAY,
+    DEVICE_KEY: DEVICE_KEY,
+    SUPABASE: SUPABASE,
     byId: byId
   };
 }());
