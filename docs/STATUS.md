@@ -17,6 +17,34 @@ once, in a room where the wifi may not hold. It now does both.
 - `app/js/vendor/qrcode.js` — MIT, Kazuhiko Arase. Draws the payment codes on
   the phone, so no network is needed to produce one.
 
+## Two apps in one — guest mode and staff mode
+
+Everyone scans the same QR code and lands on the same page. What they get
+depends on a switch stored per phone (`mayja.mode`, default `guest`).
+
+**A guest sees:** Match, Scents, Shop, Join, and a basket button in the middle
+of the tab bar. Prices are visible. She can add things, adjust quantities and
+see her total with tax, and the basket says to show it to an associate. There
+is no pay button on it — paying happens with a person.
+
+**A seller sees** what was there before: the till, the payment lanes, the staff
+sheet and the guest book.
+
+The way between them is a quiet **Staff login** line at the foot of the home
+screen. It takes the same code as the guest book, so one correct entry opens
+both and nobody types it twice. The staff sheet carries the way back out,
+which also forgets the code on that phone.
+
+This is a **door, not a vault**. It keeps a guest out of someone's half-finished
+sale and away from the script that tells a seller how to close her — at a party
+that last one is the magic trick showing its workings. It is not what protects
+the ticket list: the guest book's tables cannot be read with the shipped key at
+all, whatever mode a phone claims to be in. That part is enforced in Postgres.
+
+The basket is deliberately **not** cleared when someone leaves staff mode.
+Emptying a till because a seller tapped the wrong thing would be worse than the
+mix-up it prevents.
+
 ## Verified, and how
 
 Not "looks right" — these were actually exercised:

@@ -37,6 +37,11 @@ window.MayjaStore = (function () {
     catch (e) { return false; }
   }
 
+  function lsDel(key) {
+    try { window.localStorage.removeItem(key); return true; }
+    catch (e) { return false; }
+  }
+
   /* --------------------------------------------------------------- money */
 
   function cents(dollars) { return Math.round(dollars * 100); }
@@ -393,10 +398,27 @@ window.MayjaStore = (function () {
    * gets an attacker the key and no guest names.
    */
   var PIN_KEY = 'mayja.pin';
+  var MODE_KEY = 'mayja.mode';
+
+  /* Everyone scans the same code and lands in the same app. A guest should see
+   * a shop: the scents, the prices, a basket she can hand to an associate. She
+   * should not see the till, the takings, the guest book, or the sheet that
+   * tells a seller how to close her — at a party that last one is the
+   * magic trick showing its workings.
+   *
+   * This is a door, not a vault, and nothing is trusted to it. The guest book
+   * is protected server-side whatever mode a phone is in: its tables cannot be
+   * read with this key at all. Hiding a tab hides a tab. */
+  function mode() { return lsGet(MODE_KEY, 'guest') === 'staff' ? 'staff' : 'guest'; }
+  function isStaff() { return mode() === 'staff'; }
+  function setMode(m) { lsSet(MODE_KEY, m === 'staff' ? 'staff' : 'guest'); }
 
   function staffPin() { return lsGet(PIN_KEY, '') || ''; }
   function setStaffPin(v) { lsSet(PIN_KEY, String(v || '').trim()); }
-  function forgetPin() { lsSet(PIN_KEY, ''); }
+  /* Removed rather than blanked. Three phones go round this room and one of
+   * them is Madonna's own; when someone hands a phone back there should be
+   * nothing of the code left on it, not even an empty slot where it was. */
+  function forgetPin() { lsDel(PIN_KEY); }
 
   function rpc(name, body) {
     if (!window.fetch) return Promise.resolve(null);
@@ -454,6 +476,7 @@ window.MayjaStore = (function () {
     remaining: remaining, refreshStock: refreshStock,
     deviceLabel: deviceLabel, setDeviceLabel: setDeviceLabel,
     staffPin: staffPin, setStaffPin: setStaffPin, forgetPin: forgetPin,
+    mode: mode, isStaff: isStaff, setMode: setMode,
     guestSearch: guestSearch, guestNoteSave: guestNoteSave, checkPin: checkPin,
     cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals

@@ -126,6 +126,10 @@
       query: '', hits: [], searching: false, failed: false,
       open: null, likes: [], note: '', saving: false, saved: false
     },
+    /* The staff door. One code, the same one the guest book takes, so a
+     * seller types it once per phone and gets both. */
+    unlock: { code: '', error: '', checking: false },
+
     chips: [],
     resultIds: [],
     matchNote: '',
@@ -321,6 +325,13 @@
       '</section>' +
 
       '<div class="tagline">“Wear Mayja Skin. Smell Expensive.”</div>' +
+
+      /* The way in for whoever is working tonight. Findable — a seller
+       * should not have to be told where it is — but quiet enough that a
+       * guest scrolling past reads it as a footer and keeps going. */
+      (S.isStaff()
+        ? ''
+        : '<button class="staff-door" data-nav="unlock">Staff login</button>') +
     '</main>';
   }
 
@@ -480,7 +491,9 @@
 
       '<div class="result-actions">' +
         '<button class="btn-ghost" data-nav="quiz">TRY AGAIN</button>' +
-        '<button class="btn-gold btn-gold--lift" data-nav="sell">RING IT UP ✦</button>' +
+        (S.isStaff()
+          ? '<button class="btn-gold btn-gold--lift" data-nav="sell">RING IT UP ✦</button>'
+          : '<button class="btn-gold btn-gold--lift" data-nav="shop">SHOP THESE ✦</button>') +
       '</div>' +
 
       '<section class="save-card" data-anim>' +
@@ -637,6 +650,11 @@
               'app signed in. Tap to Pay stays hidden everywhere else.</span>' +
           '</span>' +
         '</button>' +
+
+        /* The way back out, kept with the other per-phone settings rather
+         * than anywhere a thumb might find it mid-sale. */
+        '<button class="link-btn link-btn--quiet" data-leave-staff>' +
+          'Hand this phone to a guest → leave staff mode</button>' +
       '</section>' +
 
       // The lookup table leads: it is what staff reach for mid-conversation.
@@ -677,13 +695,14 @@
     return '<span class="sell-item__limit' + cls + '">' + text + '</span>';
   }
 
-  /* The till. Tap a product to ring it up; the running total rides along
-   * under the header so a seller never loses sight of it mid-conversation. */
-  function sellScreen() {
-    var t = S.totals();
+  /* The shelf. The seller's till and the guest's shop are the same grid with
+   * the same prices, the same stock counts and the same stepper \u2014 only the
+   * words spoken to a screen reader differ, because one person is ringing a
+   * sale up and the other is picking things out. Kept in one place so a price
+   * or a product can never show up in one and not the other. */
+  function productGrid(forGuest) {
     var cart = S.cart();
-
-    var groups = CATS.map(function (cat) {
+    return CATS.map(function (cat) {
       var items = PRODUCTS.filter(function (p) { return p.c === cat.k; });
       if (!items.length) return '';
       return '' +
@@ -691,14 +710,14 @@
           '<h3 class="sell-group__head">' + esc(cat.label) + '</h3>' +
           '<div class="sell-grid">' + items.map(function (p) {
             var qty = cart[p.id] || 0;
+            var gone = S.remaining(p) === 0;
+            var add = 'Add ' + esc(p.n) + ', ' + money(S.cents(p.p)) +
+                      (forGuest ? ', to your basket' : '');
             return '' +
-              '<div class="sell-item' + (qty ? ' is-on' : '') +
-                  (S.remaining(p) === 0 ? ' is-gone' : '') + '">' +
+              '<div class="sell-item' + (qty ? ' is-on' : '') + (gone ? ' is-gone' : '') + '">' +
                 '<button class="sell-item__add" data-add="' + esc(p.id) + '"' +
-                  (S.remaining(p) === 0 ? ' disabled' : '') +
-                  ' aria-label="Add ' + esc(p.n) + ', ' + money(S.cents(p.p)) + '">' +
-                  '<span class="sell-item__n">' + esc(p.n) + stockTag(p) +
-                  '</span>' +
+                  (gone ? ' disabled' : '') + ' aria-label="' + add + '">' +
+                  '<span class="sell-item__n">' + esc(p.n) + stockTag(p) + '</span>' +
                   '<span class="sell-item__p">' + money(S.cents(p.p)) + '</span>' +
                 '</button>' +
                 (qty
@@ -714,6 +733,13 @@
           }).join('') + '</div>' +
         '</section>';
     }).join('');
+  }
+
+  /* The till. Tap a product to ring it up; the running total rides along
+   * under the header so a seller never loses sight of it mid-conversation. */
+  function sellScreen() {
+    var t = S.totals();
+    var groups = productGrid(false);
 
     return '' +
     '<main class="screen screen--sub">' +
@@ -746,6 +772,115 @@
           'purchase. <span>More bundles are made up through the evening &mdash; ring those ' +
           'up as the closest bundle and note the difference.</span></p>'
         : '') +
+    '</main>';
+  }
+
+
+  /* -------------------------------------------------------- guest shop */
+
+  /* The same shelf the seller rings from, written for the person buying.
+   * A guest builds a basket here and hands the finished list to an
+   * associate; she never sees a payment lane, and nothing she taps commits
+   * anybody to anything. */
+  function shopScreen() {
+    return '' +
+    '<main class="screen screen--sub">' +
+      '<h2 class="screen-title screen-title--flush">Tonight\u2019s shop</h2>' +
+      '<p class="screen-sub" style="margin:0 0 14px">Tap anything to drop it in your basket. ' +
+        'When you\u2019re ready, show your basket to anyone in a Mayja Skin apron.</p>' +
+      productGrid(true) +
+      (D.GIFT_WRAP_FREE
+        ? '<p class="price-note">Gift wrapping and a gift bag are complimentary with ' +
+          'anything you buy tonight &mdash; just ask.</p>'
+        : '') +
+    '</main>';
+  }
+
+  /* Her basket. Deliberately not a checkout: there is no pay button, because
+   * payment happens with a person. The one job of this screen is to be
+   * readable at arm's length by an associate holding their own phone. */
+  function basketScreen() {
+    var t = S.totals();
+
+    if (!t.count) {
+      return '' +
+      '<main class="screen screen--sub">' +
+        '<h2 class="screen-title screen-title--flush">Your basket</h2>' +
+        '<div class="empty">' +
+          '<div class="empty__title">Nothing in it yet.</div>' +
+          '<p>Add a few things and your total appears here.</p>' +
+          '<button class="btn-gold" data-nav="shop">SEE THE SHOP</button>' +
+        '</div>' +
+      '</main>';
+    }
+
+    var rows = t.lines.map(function (l) {
+      return '' +
+        '<div class="co-line">' +
+          '<div class="co-line__main">' +
+            '<span class="co-line__n">' + esc(l.n) + '</span>' +
+            '<span class="co-line__unit">' + money(S.cents(l.p)) + ' each</span>' +
+          '</div>' +
+          '<div class="co-line__step">' +
+            '<button class="step-btn" data-sub="' + esc(l.id) + '"' +
+              ' aria-label="Remove one ' + esc(l.n) + '">&minus;</button>' +
+            '<span class="co-line__qty">' + l.qty + '</span>' +
+            '<button class="step-btn" data-add="' + esc(l.id) + '"' +
+              ' aria-label="Add another ' + esc(l.n) + '">+</button>' +
+          '</div>' +
+          '<div class="co-line__sub">' + money(l.sub) + '</div>' +
+        '</div>';
+    }).join('');
+
+    return '' +
+    '<main class="screen screen--sub">' +
+      '<h2 class="screen-title screen-title--flush">Your basket</h2>' +
+      '<p class="screen-sub" style="margin:0 0 14px">Show this to any Mayja Skin associate ' +
+        'and they\u2019ll ring it up for you.</p>' +
+      '<section class="co-card">' + rows + '</section>' +
+      '<section class="co-sums">' +
+        '<div class="co-sum"><span>Subtotal</span><span>' + money(t.subtotal) + '</span></div>' +
+        '<div class="co-sum"><span>' + esc(TAX.label) + '</span><span>' + money(t.tax) + '</span></div>' +
+        '<div class="co-sum co-sum--total"><span>Total</span><span>' + money(t.total) + '</span></div>' +
+      '</section>' +
+      (D.GIFT_WRAP_FREE
+        ? '<div class="wrap-nudge">Gift wrapping and a gift bag are free &mdash; just ask.</div>'
+        : '') +
+      '<div class="co-actions">' +
+        '<button class="btn-ghost" data-clear>EMPTY IT</button>' +
+        '<button class="btn-gold" data-nav="shop">KEEP SHOPPING</button>' +
+      '</div>' +
+      /* The shelf prices above are before tax; only the total carries it.
+       * Saying so plainly is cheaper than an argument at the table. */
+      '<p class="tonight__hint" style="margin-top:16px">The total includes ' +
+        esc(TAX.label) + '. We take card, Zelle, Venmo or cash.</p>' +
+    '</main>';
+  }
+
+  /* The staff door. The code is the guest book's code, checked against the
+   * database rather than anything shipped in this file, so it can be changed
+   * tonight without redeploying. */
+  function unlockScreen() {
+    var u = state.unlock;
+    return '' +
+    '<main class="screen screen--sub">' +
+      '<button class="btn-back" data-nav="home">\u2190 BACK</button>' +
+      '<h2 class="screen-title">Staff login</h2>' +
+      '<p class="screen-sub">Ask Ehi or Madonna for the code. You only type it once on ' +
+        'this phone.</p>' +
+      '<div class="capture" style="margin-top:18px">' +
+        '<label class="field">' +
+          '<span class="field__label">Staff code</span>' +
+          '<input class="field__input" id="unlock-input" type="text" autocomplete="off"' +
+            ' autocapitalize="characters" spellcheck="false"' +
+            ' placeholder="MAYJA-0000" value="' + esc(u.code) + '">' +
+        '</label>' +
+        (u.error ? '<p class="pin-error">' + esc(u.error) + '</p>' : '') +
+        '<button class="btn-gold btn-gold--lift btn-wide" data-unlock-go>' +
+          (u.checking ? 'CHECKING&hellip;' : 'UNLOCK') + '</button>' +
+      '</div>' +
+      '<p class="tonight__hint" style="margin-top:16px">This opens the till, the staff sheet ' +
+        'and the guest book. Guests see the shop and their basket, nothing else.</p>' +
     '</main>';
   }
 
@@ -1123,8 +1258,29 @@
   var SCREENS = {
     home: homeScreen, search: searchScreen, quiz: quizScreen,
     results: resultsScreen, fams: famsScreen, cheat: cheatScreen,
-    sell: sellScreen, checkout: checkoutScreen, guests: guestsScreen
+    sell: sellScreen, checkout: checkoutScreen, guests: guestsScreen,
+    shop: shopScreen, basket: basketScreen, unlock: unlockScreen
   };
+
+  /* Which screens a phone in guest mode may reach. Everything else belongs to
+   * whoever is working: the till, the payment lanes, the staff sheet, the
+   * ticket list. This is a door, not a vault — the guest book's rows
+   * cannot be read with the shipped key whatever mode a phone claims —
+   * but it keeps a guest from landing in the middle of someone's sale. */
+  var GUEST_SCREENS = {
+    home: 1, search: 1, quiz: 1, results: 1, fams: 1,
+    shop: 1, basket: 1, unlock: 1
+  };
+
+  /* hasOwnProperty, not a bare lookup: the screen name arrives from the URL
+   * fragment, and a plain `SCREENS[name]` happily returns Object.prototype's
+   * own members for #constructor or #toString. This is a public link people
+   * are scanning off a card all night. */
+  var owns = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+
+  function allowed(screen) {
+    return S.isStaff() ? owns(SCREENS, screen) : owns(GUEST_SCREENS, screen);
+  }
 
   /* ------------------------------------------------------------ chrome */
 
@@ -1143,39 +1299,61 @@
     '</header>';
   }
 
-  var TABS = [
+  /* Two tab bars, one for each kind of person holding the phone. The guest's
+   * four are the whole app as far as she is concerned; the seller's are what
+   * was here before. Both put the money button in the middle, because that is
+   * where the thumb already is. */
+  var STAFF_TABS = [
     { k: 'home',   label: 'MATCH',    icon: '✦' },
     { k: 'guests', label: 'GUESTS',   icon: '♛' },
     { k: 'cheat',  label: 'STAFF',    icon: '✦' },
     { k: 'sell',   label: 'SELL',     icon: '♢' }
   ];
 
+  var GUEST_TABS = [
+    { k: 'home',   label: 'MATCH',    icon: '✦' },
+    { k: 'fams',   label: 'SCENTS',   icon: '✿' },
+    { k: 'shop',   label: 'SHOP',     icon: '♢' },
+    { k: 'join',   label: 'JOIN',     icon: '♥' }
+  ];
+
   function tab(t) {
     var on = state.screen === t.k;
+    var attr = t.k === 'join' ? ' data-open="join"' : ' data-nav="' + t.k + '"';
     return '' +
-      '<button class="tab" data-nav="' + t.k + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<button class="tab"' + attr + (on ? ' aria-current="page"' : '') + '>' +
         '<span class="tab__icon" aria-hidden="true">' + t.icon + '</span>' +
         '<span class="tab__label">' + t.label + '</span>' +
       '</button>';
   }
 
+  /* The middle button. For a seller it opens the till's checkout; for a guest
+   * it opens her basket, which has no pay button in it at all. */
+  function moneyFab() {
+    var t = S.totals();
+    var staff = S.isStaff();
+    var to = staff ? 'checkout' : 'basket';
+    var idle = staff ? 'PAY' : 'BASKET';
+    var label = t.count
+      ? (staff ? 'Checkout, ' : 'Your basket, ') + t.count +
+        (t.count === 1 ? ' item, ' : ' items, ') + money(t.total)
+      : (staff ? 'Checkout' : 'Your basket, empty');
+    return '' +
+      '<button class="pay-fab' + (t.count ? ' pay-fab--live' : '') + '"' +
+        ' id="money-fab" data-nav="' + to + '" aria-label="' + esc(label) + '">' +
+        (t.count ? money(t.total) : idle) +
+        (t.count ? '<span class="pay-fab__n">' + t.count +
+                   (t.count === 1 ? ' ITEM' : ' ITEMS') + '</span>' : '') +
+      '</button>';
+  }
+
   function tabbar() {
+    var TABS = S.isStaff() ? STAFF_TABS : GUEST_TABS;
     return '' +
     '<nav class="tabbar" aria-label="Main">' +
       '<div class="tabbar__inner">' +
         tab(TABS[0]) + tab(TABS[1]) +
-        '<div class="pay-slot">' +
-          (function () {
-            var t = S.totals();
-            return '<button class="pay-fab' + (t.count ? ' pay-fab--live' : '') + '"' +
-              ' data-nav="checkout"' +
-              (t.count ? ' aria-label="Checkout, ' + t.count + ' items, ' + money(t.total) + '"' : '') + '>' +
-              (t.count ? money(t.total) : 'PAY') +
-              (t.count ? '<span class="pay-fab__n">' + t.count +
-                         (t.count === 1 ? ' ITEM' : ' ITEMS') + '</span>' : '') +
-            '</button>';
-          }()) +
-        '</div>' +
+        '<div class="pay-slot">' + moneyFab() + '</div>' +
         tab(TABS[2]) + tab(TABS[3]) +
       '</div>' +
     '</nav>';
@@ -1282,7 +1460,9 @@
 
     root.innerHTML =
       '<div class="app">' +
-        '<div class="shell">' + header() + SCREENS[state.screen]() + '</div>' +
+        '<div class="shell">' + header() +
+          (owns(SCREENS, state.screen) ? SCREENS[state.screen]() : homeScreen()) +
+        '</div>' +
         tabbar() +
       '</div>' + overlay;
 
@@ -1324,6 +1504,10 @@
   }
 
   function go(screen, patch) {
+    /* A guest who reaches a staff screen — by an old link, a stale tab,
+     * the back button after someone logged out — is sent to the door
+     * rather than into the till. */
+    if (!allowed(screen)) screen = S.isStaff() ? 'home' : 'unlock';
     set(Object.assign({ screen: screen }, patch || {}));
     window.scrollTo(0, 0);
     pushScreen(screen);
@@ -1377,9 +1561,58 @@
 
   /** Ring an item up or take one off. The store owns the cart; this just
    *  repaints afterwards. */
-  function addToCart(id, delta) {
+  function addToCart(id, delta, from) {
+    /* Where the tapped button was, measured before the repaint wipes it. */
+    var rect = delta > 0 && from && from.getBoundingClientRect
+      ? from.getBoundingClientRect() : null;
     S.add(id, delta);
     set({});
+    if (rect) flyToBasket(rect);
+  }
+
+  /**
+   * A small confirmation that something landed: a dot leaves the product and
+   * drops into the money button, which then gives a short nudge.
+   *
+   * It is decoration over a number that has already changed, so every part of
+   * it is optional. If the browser has no Web Animations, or the person has
+   * asked for less motion, the count simply updates and nothing moves.
+   */
+  function flyToBasket(from) {
+    var fab = document.getElementById('money-fab');
+    if (!fab) return;
+
+    if (!reducedMotion && document.body.animate) {
+      var to = fab.getBoundingClientRect();
+      var dot = document.createElement('span');
+      dot.className = 'fly-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.left = (from.left + from.width / 2) + 'px';
+      dot.style.top = (from.top + from.height / 2) + 'px';
+      document.body.appendChild(dot);
+
+      var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+
+      var run = dot.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + (dx * 0.5) + 'px,' + (dy * 0.5 - 36) + 'px) scale(1.25)',
+          opacity: 1, offset: 0.55 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(0.3)', opacity: 0 }
+      ], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)' });
+
+      var clean = function () { if (dot.parentNode) dot.parentNode.removeChild(dot); };
+      run.onfinish = clean;
+      run.oncancel = clean;
+      // Belt and braces: a tab backgrounded mid-flight never fires onfinish.
+      setTimeout(clean, 1200);
+    }
+
+    /* The nudge. Under reduced motion the stylesheet flattens it to nothing,
+     * leaving the changed total to do the telling on its own. */
+    fab.classList.remove('is-bump');
+    void fab.offsetWidth;                       // restart the keyframe
+    fab.classList.add('is-bump');
   }
 
   function co(patch) {
@@ -1480,6 +1713,37 @@
   function renderGuestHits() {
     var box = document.getElementById('guest-hits');
     if (box) box.innerHTML = guestHits();
+  }
+
+  /* The door. Same code as the guest book, checked the same way, so one
+   * correct entry opens both and a seller never types it twice. */
+  function unlockStaff() {
+    var code = state.unlock.code.trim();
+    if (!code || state.unlock.checking) return;
+    set({ unlock: { code: code, error: '', checking: true } });
+    S.checkPin(code).then(function (ok) {
+      if (ok === true) {
+        S.setMode('staff');
+        set({ unlock: { code: '', error: '', checking: false } });
+        go('cheat');
+        return;
+      }
+      set({ unlock: { code: code, checking: false,
+        error: ok === null
+          ? 'Could not reach the list. Check signal and try again.'
+          : 'That code is not right.' } });
+    });
+  }
+
+  /* Handing the phone to a guest, or just finishing a shift. The basket is
+   * left alone — emptying someone's till because they tapped the wrong
+   * thing would be worse than the mix-up it prevents — but the guest book
+   * code is forgotten, so the next person must ask for it again. */
+  function leaveStaff() {
+    S.setMode('guest');
+    S.forgetPin();
+    set({ unlock: { code: '', error: '', checking: false } });
+    go('home');
   }
 
   function unlockGuests() {
@@ -1587,7 +1851,7 @@
     if (el) { addToCart(el.getAttribute('data-sub'), -1); return; }
 
     el = e.target.closest('[data-add]');
-    if (el) { addToCart(el.getAttribute('data-add'), 1); return; }
+    if (el) { addToCart(el.getAttribute('data-add'), 1, el); return; }
 
     if (e.target.closest('[data-clear]')) {
       S.clear();
@@ -1664,6 +1928,10 @@
     if (el) { setGender(el.getAttribute('data-gender')); return; }
 
     if (e.target.closest('[data-pin-go]')) { unlockGuests(); return; }
+
+    if (e.target.closest('[data-unlock-go]')) { unlockStaff(); return; }
+
+    if (e.target.closest('[data-leave-staff]')) { leaveStaff(); return; }
 
     el = e.target.closest('[data-guest]');
     if (el) { openGuest(el.getAttribute('data-guest')); return; }
@@ -1746,6 +2014,12 @@
       return;
     }
 
+    if (e.target.id === 'unlock-input') {
+      poke({ unlock: Object.assign({}, state.unlock,
+                                   { code: e.target.value, error: '' }) });
+      return;
+    }
+
     if (e.target.id === 'pin-input') {
       poke({ guests: Object.assign({}, state.guests, { pinTry: e.target.value, pinError: '' }) });
       return;
@@ -1779,7 +2053,7 @@
       return;
     }
     var screen = (e.state && e.state.screen) || 'home';
-    if (!SCREENS[screen]) screen = 'home';
+    if (!allowed(screen)) screen = 'home';
     set({ screen: screen });
     window.scrollTo(0, 0);
   });
@@ -1787,7 +2061,7 @@
   /* ----------------------------------------------------------------- boot */
 
   var start = (location.hash || '').replace('#', '');
-  if (SCREENS[start] && start !== 'results') state.screen = start;
+  if (allowed(start) && start !== 'results') state.screen = start;
   try {
     history.replaceState({ screen: state.screen }, '', '#' + state.screen);
   } catch (e) { /* see pushScreen */ }
