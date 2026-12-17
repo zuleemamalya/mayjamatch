@@ -696,14 +696,29 @@
         '</div>' +
         '<p class="screen-sub" style="margin:0 0 12px">How is she paying?</p>' +
         '<div class="lanes">' + lanes.map(function (l) {
+          /* Each lane says what the seller actually does next, rather than a
+           * generic "enter the amount by hand" that is true of three of them. */
+          var note = l.url ? 'Scan &mdash; amount already filled in'
+                   : l.k === 'card' ? 'Key the total into GoDaddy Commerce, tap their card'
+                   : l.k === 'zelle' ? 'Scan her code, then tell them the total to type'
+                   : l.k === 'cash' ? 'Take it and tap paid'
+                   : 'Enter the amount by hand';
           return '' +
             '<button class="lane' + (l.url ? ' lane--fast' : '') + '" data-method="' + esc(l.k) + '">' +
               '<span class="lane__label">' + esc(l.label) + '</span>' +
-              '<span class="lane__note">' +
-                (l.url ? 'Scan &mdash; amount already filled in' : 'Enter the amount by hand') +
-              '</span>' +
+              '<span class="lane__note">' + note + '</span>' +
             '</button>';
         }).join('') + '</div>' +
+
+        /* The card lane is hidden until the phone says it has the app, which is
+         * right but invisible: a seller who needs it would otherwise see three
+         * options and no explanation. Say so where they are already looking. */
+        (S.cardEnabled() ? '' :
+          '<button class="lane-hint" data-nav="cheat">' +
+            'Taking a card? Turn on <strong>Tap to Pay</strong> on the STAFF screen ' +
+            '&mdash; it only shows on phones with GoDaddy Commerce signed in.' +
+          '</button>') +
+
         '<div class="co-actions">' +
           '<button class="btn-ghost" data-co-step="cart">&larr; BASKET</button>' +
         '</div>';
