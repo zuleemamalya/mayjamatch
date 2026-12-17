@@ -19,7 +19,7 @@
   var D = window.MAYJA;
   var FAMS = D.FAMS, SCENTS = D.SCENTS, DUPES = D.DUPES, LAYER = D.LAYER,
       CHIPS = D.CHIPS, QUICK = D.QUICK, TRICKS = D.TRICKS, FORMULA = D.FORMULA,
-      byId = D.byId, PRODUCTS = D.PRODUCTS, CATS = D.CATS,
+      byId = D.byId, PRODUCTS = D.PRODUCTS, CATS = D.CATS, DUPE_CATS = D.DUPE_CATS,
       TAX = D.TAX, PAY = D.PAY, EVENT = D.EVENT;
 
   var S = window.MayjaStore;
@@ -118,6 +118,7 @@
     gender: 'her',
     query: '',
     quizFam: null,
+    dupeCat: null,
     chips: [],
     resultIds: [],
     matchNote: '',
@@ -215,13 +216,28 @@
   }
 
   /** Designer fragrances matching the current query, capped at 8. */
+  /* Typing wins over the chips: if someone is mid-search the category filter
+   * would only get in the way. With neither, show nothing and let the chips
+   * do the asking — an arbitrary six names is noise. */
   function dupeHits() {
     var q = state.query.trim().toLowerCase();
     var pool = DUPES.filter(function (d) { return d.g === state.gender; });
-    var hits = q
-      ? pool.filter(function (d) { return (d.n + ' ' + d.b).toLowerCase().indexOf(q) !== -1; })
-      : pool.slice(0, 6);
-    return hits.slice(0, 8);
+
+    if (q) {
+      return pool.filter(function (d) {
+        return (d.n + ' ' + d.b).toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 12);
+    }
+    if (state.dupeCat) {
+      return pool.filter(function (d) { return d.c === state.dupeCat; });
+    }
+    return [];
+  }
+
+  function dupeCount(cat) {
+    return DUPES.filter(function (d) {
+      return d.g === state.gender && d.c === cat;
+    }).length;
   }
 
   /* --------------------------------------------------------------- screens */
@@ -311,22 +327,48 @@
     '<main class="screen screen--sub">' +
       '<button class="btn-back" data-nav="home">← BACK</button>' +
       '<h2 class="screen-title">What does ' + G.pronoun + ' usually wear?</h2>' +
-      '<p class="screen-sub">Start typing a designer fragrance — we’ll match its notes.</p>' +
+      '<p class="screen-sub">Type what ' + G.pronoun + ' wears, or pick the kind of thing ' +
+        G.pronoun + ' likes. ' +
+        esc(String(DUPES.filter(function (d) { return d.g === state.gender; }).length)) +
+        ' fragrances mapped.</p>' +
       '<label class="sr-only" for="scent-search">Search designer fragrances</label>' +
       '<input class="search-input" id="scent-search" type="search" autocomplete="off"' +
         ' autocapitalize="words" spellcheck="false"' +
         ' placeholder="' + esc(hint) + '" value="' + esc(state.query) + '">' +
+
       '<div id="hits">' + hitsMarkup() + '</div>' +
     '</main>';
   }
 
   /** Rendered on its own so typing can repaint just this block. */
+  /* The chips are for the customer who cannot name a single fragrance, which
+   * at a party is most of them. They live inside #hits so a keystroke repaints
+   * them along with the results — the input is outside it and keeps its caret. */
+  function catChips() {
+    return '<div class="dupe-cats">' + DUPE_CATS.map(function (c) {
+      var on = state.dupeCat === c.k;
+      return '<button class="dupe-cat' + (on ? ' is-on' : '') + '"' +
+               ' data-dupe-cat="' + c.k + '" aria-pressed="' + on + '">' +
+               '<span class="dupe-cat__label">' + esc(c.label) + '</span>' +
+               '<span class="dupe-cat__hint">' + esc(c.hint) + '</span>' +
+               '<span class="dupe-cat__n">' + dupeCount(c.k) + '</span>' +
+             '</button>';
+    }).join('') + '</div>';
+  }
+
   function hitsMarkup() {
     var hits = dupeHits();
     var q = state.query.trim();
+    var chips = q ? '' : catChips();
+
+    /* Nothing picked yet: the chips above are the prompt, so say what to do
+     * rather than showing an arbitrary handful of names. */
+    if (!hits.length && !q && !state.dupeCat) {
+      return chips + '<p class="hits-prompt">Pick one above, or start typing a name.</p>';
+    }
 
     if (!hits.length && q.length > 1) {
-      return '' +
+      return chips +
         '<div class="empty">' +
           '<div class="empty__title">No direct match — no problem.</div>' +
           '<p>Take the 10-second vibe quiz instead.</p>' +
@@ -334,7 +376,7 @@
         '</div>';
     }
 
-    return '<div class="hit-list">' + hits.map(function (d) {
+    return chips + '<div class="hit-list">' + hits.map(function (d) {
       return '' +
         '<button class="hit" data-dupe="' + esc(d.n) + '">' +
           '<span>' +
@@ -1390,7 +1432,7 @@
     el = e.target.closest('[data-nav]');
     if (el) {
       var to = el.getAttribute('data-nav');
-      var patch = to === 'search' ? { query: '' }
+      var patch = to === 'search' ? { query: '', dupeCat: null }
                 : to === 'quiz'   ? { quizFam: null, chips: [] }
                 : null;
       if (to === 'checkout' && state.checkout.step === 'done') {
@@ -1405,6 +1447,14 @@
 
     el = e.target.closest('[data-gender]');
     if (el) { setGender(el.getAttribute('data-gender')); return; }
+
+    el = e.target.closest('[data-dupe-cat]');
+    if (el) {
+      var cat = el.getAttribute('data-dupe-cat');
+      poke({ dupeCat: state.dupeCat === cat ? null : cat });
+      renderHits();
+      return;
+    }
 
     el = e.target.closest('[data-dupe]');
     if (el) { pickDupe(el.getAttribute('data-dupe')); return; }

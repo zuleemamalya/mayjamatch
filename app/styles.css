@@ -2565,3 +2565,64 @@ img { display: block; max-width: 100%; }
 .sell-item.is-gone .sell-item__n { text-decoration: line-through; }
 .sell-item.is-gone .sell-item__add { cursor: not-allowed; }
 .sell-item.is-gone .sell-item__limit { text-decoration: none; }
+
+/* Browse chips on "I have a favorite". Most guests cannot name a fragrance,
+   but everyone can say "something sweet". */
+.dupe-cats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.dupe-cat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1px solid rgba(var(--gold-rgb), .22);
+  background: var(--panel);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.dupe-cat.is-on {
+  border-color: var(--red);
+  background: linear-gradient(100deg, rgba(var(--red-rgb), .16), var(--panel) 65%);
+}
+
+.dupe-cat:hover { border-color: rgba(var(--gold-rgb), .6); }
+
+.dupe-cat__label {
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: .06em;
+  color: var(--ink-bright);
+}
+
+.dupe-cat__hint { font-size: 11px; line-height: 1.3; color: var(--faint); }
+
+.dupe-cat__n {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--dim);
+}
+
+.dupe-cat.is-on .dupe-cat__n { color: var(--red-lt); }
+
+.hits-prompt {
+  margin: 18px 4px;
+  font-size: 13px;
+  color: var(--faint);
+  text-align: center;
+}
