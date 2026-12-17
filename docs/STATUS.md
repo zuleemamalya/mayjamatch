@@ -68,6 +68,38 @@ That closes the last link in the chain. Everything from tapping a product to a
 customer seeing the right figure in Venmo has now been exercised end to end, on
 real hardware, by a person — not inferred.
 
+## New from Madonna's team brief — 17 December
+
+The event is the **six-year anniversary**; the brief calls it a "Holiday scent
+experience". The app currently says "Red Hot Holiday Scent Soiree". Worth
+settling which name guests should see.
+
+Three things in that brief the app has never been told about:
+
+**Guest check-in.** "Greet guests and check in by name using the searchable app
+once distributed. Confirm the correct record, mark arrival once and escalate
+duplicates or unlisted guests to Ehi." The app has no guest list, no search by
+name and no arrival marking. Confirmed with Zuleema that this *is* meant to be
+this app. **Tickets were sold through mayjaskin.com and are believed sold out**,
+so the list lives in whatever platform runs that checkout — still unidentified.
+
+Plan: export the buyers to CSV and import them, rather than integrating live
+with the ticketing platform. A static list in the database cannot fail at the
+door; an integration can, and there is no time to test one. The brief already
+assumes a printed backup sorted by last name, so a fixed list is the expected
+shape. Add a walk-up path for Ehi's "unlisted guests".
+
+**Two products not in the till.** The winter collection goes on sale at 6:00 PM
+after the model presents it, and the 2027 subscription is presented at 6:30.
+Neither has scents, prices or terms recorded anywhere yet.
+
+**Selling stops at 9:00 PM**, when the cash bar closes.
+
+Confirmed harmless: the four sensory-experience scents (Supernova, Bubbly
+Mimosa, Miami Heat, Amber Fluff) are all already in the catalogue.
+
+The outstanding questions are gathered in `docs/Madonna-Call-Script.pdf`.
+
 ## Waiting on Madonna
 
 All four are in `docs/Mayja-Soiree-Questions.pdf`, emailed 16 December
