@@ -1,4 +1,11 @@
-"""Fillable PDF for Madonna: everything the soiree app still needs to know."""
+"""Fillable PDF for Madonna: everything the soiree app still needs to know.
+
+SENT 16 DECEMBER AND ANSWERED. This is a record of what was asked, not a
+price list, so the figures below are deliberately left as they were sent --
+Triple Thickk at $35 before she corrected it to $30, and the five lines she
+later said she would not have on the night. The live catalogue is PRODUCTS in
+app/js/data.js; docs/build-price-sheet.py reads it and prints the real one.
+"""
 from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.colors import HexColor, white
 from reportlab.pdfgen import canvas

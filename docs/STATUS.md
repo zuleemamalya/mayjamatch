@@ -121,15 +121,17 @@ at the same moment:
 That empties the **Extras** category, so its label is gone too — a heading
 over empty air is a question a seller does not need on a busy night.
 
-**Read this if she turns up with a box of any of them.** They are commented
-out in place at the foot of `PRODUCTS` in `app/js/data.js`; paste the line
-back and the till, the shop and the price sheet all pick it up. The fan and
-the deodorizer also need the `extra` category restored in `CATS` just below.
+Zuleema confirmed on 18 December that *"the pear lotion or body potion"*
+meant both — the $8 Orchid & Pear Potion and the $15 Body Potion — and asked
+for the lines to be deleted outright rather than left commented out. They
+are gone from the source; the table above is now the only record of them.
 
-**One thing to check with her:** *"the pear lotion or body potion"* reads as
-two separate items — the $8 Orchid & Pear Potion and the $15 Body Potion —
-because she is using "or" as the separator throughout that sentence. Both
-are out. If she meant only one of them, it is a one-line fix.
+**If she turns up with a box of any of them**, add the line back to
+`PRODUCTS` in `app/js/data.js` with its name and price from the table above
+and a category: `skin` for the stick and both potions, and for the fan and
+the deodorizer spray a new `extra` category, which needs restoring in `CATS`
+just below as `{ k: 'extra', label: 'Extras' }`. The till, the guest shop and
+the price sheet all read that one list, so nothing else needs touching.
 
 Carts are persisted on each phone, so a seller who added a fan earlier in
 the day still has it in `localStorage`. It is ignored rather than rung up:
