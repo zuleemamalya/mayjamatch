@@ -20,6 +20,10 @@ DATA = os.path.join(HERE, '..', 'app', 'js', 'data.js')
 # ---- read the catalogue out of data.js rather than retyping it
 src = io.open(DATA, encoding='utf-8').read()
 block = src[src.index('var PRODUCTS = ['):src.index('var GIFT_WRAP_FREE')]
+# Strip block comments first. Lines pulled for an event are left in the file,
+# commented out, so they can be pasted back -- and they are product-shaped, so
+# a regex that cannot see comments would print them straight onto the sheet.
+block = re.sub(r'/\*.*?\*/', '', block, flags=re.S)
 products = []
 for m in re.finditer(r"\{\s*id:\s*'([^']+)',\s*n:\s*'((?:[^'\\]|\\.)*)',\s*p:\s*(\d+),\s*c:\s*'([^']+)'(?:,\s*limit:\s*(\d+))?", block):
     name = m.group(2).encode().decode('unicode_escape')

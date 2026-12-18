@@ -102,6 +102,40 @@ Adding more is a one-line job in `TALK` in `app/js/data.js`; the counter on
 the screen and the home card both count the array, so nothing else needs
 touching.
 
+## Pulled for the night — 18 December
+
+Madonna, by text: *"I won't have the Lux slick stick, the pear lotion or
+body potion or the fans or the deodorizer spray."*
+
+Out of the catalogue, so out of the till, the guest shop and the price sheet
+at the same moment:
+
+| Gone | Was |
+|---|---|
+| Lux Slick Skin Stick | $10 |
+| Lux Orchid & Pear Potion | $8 |
+| Lux Body Potion | $15 |
+| Deodorizer Spray | $15 |
+| Hello Summer Fan | $15 |
+
+That empties the **Extras** category, so its label is gone too — a heading
+over empty air is a question a seller does not need on a busy night.
+
+**Read this if she turns up with a box of any of them.** They are commented
+out in place at the foot of `PRODUCTS` in `app/js/data.js`; paste the line
+back and the till, the shop and the price sheet all pick it up. The fan and
+the deodorizer also need the `extra` category restored in `CATS` just below.
+
+**One thing to check with her:** *"the pear lotion or body potion"* reads as
+two separate items — the $8 Orchid & Pear Potion and the $15 Body Potion —
+because she is using "or" as the separator throughout that sentence. Both
+are out. If she meant only one of them, it is a one-line fix.
+
+Carts are persisted on each phone, so a seller who added a fan earlier in
+the day still has it in `localStorage`. It is ignored rather than rung up:
+the till reads its lines from the catalogue, so a product that is no longer
+in it simply cannot appear on a bill. There is a test for that.
+
 ## Verified, and how
 
 Not "looks right" — these were actually exercised:

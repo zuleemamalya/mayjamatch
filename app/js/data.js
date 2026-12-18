@@ -463,14 +463,24 @@ window.MAYJA = (function () {
     { id: 'balm',          n: 'Claribel Body Balm 8 oz',            p: 25, c: 'skin' },
     { id: 'sugar-scrub',   n: 'Lux Sugar Butter Scrub',             p: 30, c: 'skin' },
     { id: 'glow-drops',    n: 'Ultra Beam Glow Drops',              p: 20, c: 'skin' },
-    { id: 'body-potion',   n: 'Lux Body Potion',                    p: 15, c: 'skin' },
-    { id: 'slick-stick',   n: 'Lux Slick Skin Stick',               p: 10, c: 'skin' },
-    { id: 'orchid-pear',   n: 'Lux Orchid & Pear Potion',           p: 8,  c: 'skin' },
     { id: 'scalp-food',    n: 'Exquisite Scalp Food',               p: 35, c: 'hair' },
     { id: 'triple-thickk', n: 'Triple Thickk Butter 8 oz',          p: 30, c: 'hair' },
-    { id: 'beard-combo',   n: 'Men\u2019s Beard Balm & Oil Combo',   p: 45, c: 'hair' },
-    { id: 'deodorizer',    n: 'Deodorizer Spray',                   p: 15, c: 'extra' },
-    { id: 'fan',           n: 'Hello Summer Fan',                   p: 15, c: 'extra' }
+    { id: 'beard-combo',   n: 'Men\u2019s Beard Balm & Oil Combo',   p: 45, c: 'hair' }
+
+    /* Not on the night. Madonna, by text on 18 December: "I won't have the
+     * Lux slick stick, the pear lotion or body potion or the fans or the
+     * deodorizer spray." Pulled rather than flagged, so there is no way for
+     * one of them to be live in the till and absent from the price sheet, or
+     * the other way round.
+     *
+     * Paste any of these back into the list above if a box turns up:
+     *
+     *   { id: 'body-potion',   n: 'Lux Body Potion',                p: 15, c: 'skin'  },
+     *   { id: 'slick-stick',   n: 'Lux Slick Skin Stick',           p: 10, c: 'skin'  },
+     *   { id: 'orchid-pear',   n: 'Lux Orchid & Pear Potion',       p: 8,  c: 'skin'  },
+     *   { id: 'deodorizer',    n: 'Deodorizer Spray',               p: 15, c: 'extra' },
+     *   { id: 'fan',           n: 'Hello Summer Fan',               p: 15, c: 'extra' }
+     */
   ];
 
   /* Gift wrapping and gift bags are complimentary with any purchase — her
@@ -481,8 +491,9 @@ window.MAYJA = (function () {
     { k: 'holiday',   label: 'Holiday' },
     { k: 'fragrance', label: 'Fragrance' },
     { k: 'skin',      label: 'Skin' },
-    { k: 'hair',      label: 'Hair & Beard' },
-    { k: 'extra',     label: 'Extras' }
+    { k: 'hair',      label: 'Hair & Beard' }
+    /* 'extra' held the fan and the deodorizer spray; with both pulled for the
+     * night there is nothing left under it. Restore it alongside them. */
   ];
 
   var byProduct = {};
