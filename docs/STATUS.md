@@ -35,6 +35,19 @@ screen. It takes the same code as the guest book, so one correct entry opens
 both and nobody types it twice. The staff sheet carries the way back out,
 which also forgets the code on that phone.
 
+The code lives in Supabase's `app_config`, never in this repository, so it
+can be changed mid-event without a redeploy. **It was changed on 18 December
+at Zuleema's request; ask her or Madonna for the current one.**
+
+Changing it used to break every phone already logged in, silently and
+nastily: `guest_search` answers a wrong code exactly as it answers a name
+nobody has — with nothing — so a seller would type name after name and be
+told, politely and forever, that none of these people are on the list. An
+empty result now asks `pin_ok` one more question before it is believed; if
+the code has moved, the phone forgets it, returns to the lock screen and
+says why. Same on the way back, so a save refused by a changed code does not
+look like a save refused by bad signal.
+
 This is a **door, not a vault**. It keeps a guest out of someone's half-finished
 sale and away from the script that tells a seller how to close her — at a party
 that last one is the magic trick showing its workings. It is not what protects
@@ -49,23 +62,34 @@ mix-up it prevents.
 
 Madonna wanted something for guests to do between the welcome and the
 shopping. The **TALK** tab deals conversation cards: tap one, answer it out
-loud, pass the phone to your left. 55 of them, across five categories — her
-own scent history, how she actually wears it, Mayja Skin, hot takes, and the
-people at her table.
+loud, pass the phone to your left. 55 of them across five categories: how you
+found Mayja, your Mayja, the routine, tonight, and the people at your table.
 
 It is a game and it is also the softest sell in the room. A woman telling her
-table which scent gets her the most compliments is doing work no associate
-can do for her, and several cards land close to a sale on purpose ("if
-someone handed you a gift card right now, what are you walking out with?").
+table which Mayja scent she gets stopped over is doing work no associate can
+do for her, and several cards land close to a till on purpose ("if somebody
+handed you a gift card right now, what are you walking out with tonight?").
 
-Two rules held throughout the deck, and both are enforced by tests:
+Four rules held throughout the deck, all enforced by tests:
 
-- **Nothing assumes she already buys.** A newcomer who gets handed the phone
-  must have something to say, so the brand questions carry a door — "…or
-  which one are you here to try tonight?". Nobody should feel caught out at a
-  party.
-- **Nothing asks for money, age, or anybody's relationship status.** These
-  get passed round a table of strangers.
+- **Every card is about Mayja Skin.** The first version of this deck was a
+  fragrance-lover's deck, not a Mayja one — it had guests reminiscing fondly
+  about other houses at Madonna's own anniversary. Rewritten 18 December.
+- **Another fragrance appears only as the thing Mayja beat** — what it
+  replaced, what it knocked out of the rotation. A win, never nostalgia.
+- **Nothing about the bottle.** Every Mayja fragrance ships in the same one,
+  so "did you buy it for the bottle" is a question about somebody else's
+  brand. (Counting bottles is fine: how long one lasts, coming back for the
+  second.)
+- **Enough cards leave a door open** that a newcomer handed the phone always
+  has something to say — "…or which one are you here to try tonight?".
+  Nothing asks for money, age, or anybody's relationship status either;
+  these go round a table of strangers.
+
+Madonna's own cards — what Mayja beat, the compliments one, the chokehold
+one, what was your first, the oil-then-butter-then-splash routine, and what
+is your favourite — each have a test naming them, so a future edit cannot
+quietly drop one.
 
 It deals from a **bag, not a dice roll**: every card comes up once before any
 card comes up again, and the bag survives a reload. At a table, a repeat

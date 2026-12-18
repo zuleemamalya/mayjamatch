@@ -484,19 +484,52 @@ window.MayjaStore = (function () {
   }
 
   /** Null means the call failed; an empty list means nobody matched. */
+  /**
+   * The code can be changed mid-event — it lives in the database precisely
+   * so it can be — and a phone that unlocked with the old one keeps its
+   * copy. To the server that phone is now simply wrong, and `guest_search`
+   * answers a wrong code exactly as it answers a name nobody has: with
+   * nothing. A seller would type name after name and be told, politely and
+   * forever, that none of these people are on the list.
+   *
+   * So an empty result asks one more question before it is believed. Costs a
+   * round trip only when there were no hits, which is the one case where
+   * nobody is waiting on a screenful of names.
+   *
+   * Resolves to an array of hits, [] when nobody matched, STALE_PIN when this
+   * phone's code is no longer the code, or null when the call never landed.
+   */
+  var STALE_PIN = 'stale-pin';
+
   function guestSearch(q) {
     var pin = staffPin();
     if (!pin || String(q || '').trim().length < 2) return Promise.resolve([]);
-    return rpc('guest_search', { pin: pin, q: String(q).trim() });
+    return rpc('guest_search', { pin: pin, q: String(q).trim() }).then(function (rows) {
+      if (rows === null || (rows && rows.length)) return rows;
+      return rpc('pin_ok', { pin: pin }).then(function (ok) {
+        if (ok !== false) return rows;      // genuinely nobody by that name
+        forgetPin();
+        return STALE_PIN;
+      });
+    });
   }
 
+  /* Same trap on the way back: a save refused by a changed code must not look
+   * like a save refused by a bad connection. */
   function guestNoteSave(guestId, likes, note) {
     var pin = staffPin();
     if (!pin) return Promise.resolve(false);
     return rpc('guest_note_save', {
       pin: pin, p_guest_id: guestId, p_likes: likes || [], p_tried: [],
       p_note: note || null, p_device: deviceLabel() || null
-    }).then(function (v) { return v === true; });
+    }).then(function (v) {
+      if (v === true) return true;
+      return rpc('pin_ok', { pin: pin }).then(function (ok) {
+        if (ok !== false) return false;
+        forgetPin();
+        return STALE_PIN;
+      });
+    });
   }
 
   /* A search cannot answer this: a wrong PIN and a name nobody matches both
@@ -528,6 +561,7 @@ window.MayjaStore = (function () {
     mode: mode, isStaff: isStaff, setMode: setMode,
     talkNext: talkNext, talkLeft: talkLeft,
     guestSearch: guestSearch, guestNoteSave: guestNoteSave, checkPin: checkPin,
+    STALE_PIN: STALE_PIN,
     cardEnabled: cardEnabled, setCardEnabled: setCardEnabled,
     eventTotals: eventTotals
   };

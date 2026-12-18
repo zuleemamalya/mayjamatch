@@ -948,7 +948,7 @@
           '<span class="field__label">Staff code</span>' +
           '<input class="field__input" id="unlock-input" type="text" autocomplete="off"' +
             ' autocapitalize="characters" spellcheck="false"' +
-            ' placeholder="MAYJA-0000" value="' + esc(u.code) + '">' +
+            ' placeholder="Type the code" value="' + esc(u.code) + '">' +
         '</label>' +
         (u.error ? '<p class="pin-error">' + esc(u.error) + '</p>' : '') +
         '<button class="btn-gold btn-gold--lift btn-wide" data-unlock-go>' +
@@ -1221,7 +1221,7 @@
             '<span class="field__label">Staff code</span>' +
             '<input class="field__input" id="pin-input" type="text" autocomplete="off"' +
               ' autocapitalize="characters" spellcheck="false"' +
-              ' placeholder="MAYJA-0000" value="' + esc(gb.pinTry) + '">' +
+              ' placeholder="Type the code" value="' + esc(gb.pinTry) + '">' +
           '</label>' +
           (gb.pinError
             ? '<p class="pin-error">' + esc(gb.pinError) + '</p>'
@@ -1871,6 +1871,19 @@
     });
   }
 
+  /* The code was changed while this phone was logged in. The store has
+   * already forgotten it, so a full repaint lands on the lock screen; all
+   * this adds is telling the seller why, instead of leaving them to work it
+   * out in the middle of a conversation with a customer. */
+  function codeChanged() {
+    gb({
+      query: '', hits: [], open: null, likes: [], note: '',
+      searching: false, failed: false, saving: false, saved: false,
+      pinTry: '', checking: false,
+      pinError: 'The staff code has changed. Ask Ehi or Madonna for the new one.'
+    });
+  }
+
   var guestTimer = null;
 
   /* Typed a letter at a time, so the lookup waits for a pause rather than
@@ -1888,6 +1901,7 @@
     guestTimer = setTimeout(function () {
       S.guestSearch(q).then(function (rows) {
         if (q !== state.guests.query.trim()) return;   // they kept typing
+        if (rows === S.STALE_PIN) { codeChanged(); return; }
         gb({ hits: rows || [], searching: false, failed: rows === null }, { silent: true });
         renderGuestHits();
       });
@@ -1905,6 +1919,7 @@
     if (!g2.open || g2.saving) return;
     gb({ saving: true });
     S.guestNoteSave(g2.open.id, g2.likes, g2.note.trim()).then(function (ok) {
+      if (ok === S.STALE_PIN) { codeChanged(); return; }
       if (!ok) { gb({ saving: false }); return; }
       /* Keep the list behind it honest, so closing shows what was just saved. */
       var hits = state.guests.hits.map(function (h) {
