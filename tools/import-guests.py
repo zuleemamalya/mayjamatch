@@ -13,6 +13,13 @@ Re-running is safe. A row with a ticket reference updates the matching guest
 rather than adding a second copy, so you can re-export after late sales and
 import again. Anything already noted about a guest is left alone.
 
+That rests on a unique index over (event, ticket_ref) -- added 18 December,
+because nothing had been enforcing it and the upsert this script sends would
+simply have errored. A row with NO ticket reference is still a plain insert,
+so importing the same reference-less list twice gives you everybody twice.
+Give every row a reference if you can, even an invented one; the list for the
+soiree was loaded with list-001 upwards for exactly that reason.
+
 WHY A SERVICE KEY
 -----------------
 The guest list is real names and emails, and the app's own key cannot touch

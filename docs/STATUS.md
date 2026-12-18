@@ -138,6 +138,46 @@ the day still has it in `localStorage`. It is ignored rather than rung up:
 the till reads its lines from the catalogue, so a product that is no longer
 in it simply cannot appear on a bill. There is a test for that.
 
+## The guest list — loaded 18 December
+
+**60 names are in**, from Zuleema's list, referenced `list-001` to
+`list-060`. They were loaded through the Supabase connector rather than
+`tools/import-guests.py`, because this sandbox cannot reach `supabase.co`
+and the list arrived as text rather than a ticketing export.
+
+**No attendee name appears in this repository, and none should.** It is
+public. The list lives in the `guests` table and nowhere else; this section
+was first written with real names in it as worked examples and the commit
+was refused, rightly. If you need to describe a case, describe its shape.
+
+Plus-ones are their own rows, exactly as written — a host and
+"<host> guest" both answer to a search for the host's first name. That is
+more use at a table than rolling them into a party size, because a seller
+can note what the guest herself liked.
+
+Two things were wrong underneath and are now fixed:
+
+- **No unique index on `(event, ticket_ref)`.** `import-guests.py` upserts on
+  it and its docstring promises re-running is safe; the upsert would in fact
+  have errored. Added, partial on `ticket_ref is not null` so walk-ins with
+  no reference stay legal.
+- **Punctuation made one guest unfindable.** `search_key` is a generated
+  column, `lower(full_name)`, so a double-barrelled surname written with a
+  stray hyphen stored that hyphen, and a seller typing the two words plainly
+  got nothing back. `guest_search` now flattens punctuation on both sides
+  through a `guest_key()` helper.
+
+Checked by running the searches a seller will actually type, against the
+real rows: the hyphenated surname typed plainly, a surname three people
+share, a first name shared by a host and two plus-ones, a first name that is
+both somebody's whole entry and another's first name, a surname shouted in
+capitals, and a name with stray spaces around it. All found who they should.
+
+Still true after loading real names: the app's own key reads **zero** rows
+from `guests`, `guest_notes` and `app_config` — RLS is on with no policy
+at all on those three, so the PIN-gated function is the only way in. A wrong
+PIN, the old PIN and a one-letter fishing query all return nothing.
+
 ## Verified, and how
 
 Not "looks right" — these were actually exercised:

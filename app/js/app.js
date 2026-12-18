@@ -281,30 +281,55 @@
           '<span class="wordmark">MAYJA</span>' +
           '<span class="lockup__word">Match</span>' +
         '</h1>' +
-        '<p class="hero__sub">Find the scent that smells like <em>you</em> — ' +
-          'shopping for ' + G.word + ' right now.</p>' +
+        /* The same screen is read by two different people. A guest is
+         * choosing for herself; a seller is working somebody standing in
+         * front of them, and "I have a favorite" in her voice is no use as an
+         * instruction. Guest wording is left exactly as it was. */
+        (S.isStaff()
+          ? '<p class="hero__sub">Find ' + G.poss + ' match in under a minute. ' +
+              'Start with whichever ' + G.pronoun + ' answers faster.</p>'
+          : '<p class="hero__sub">Find the scent that smells like <em>you</em> — ' +
+              'shopping for ' + G.word + ' right now.</p>') +
       '</section>' +
 
       '<section class="options">' +
         // Card titles are spans, not headings: a <button> may only contain
         // phrasing content, and the screen's real heading is the hero above.
-        '<button class="option" data-anim data-nav="search">' +
-          '<span class="kicker">OPTION 1</span>' +
-          '<span class="option__title">“I have a favorite.”</span>' +
-          '<span class="option__blurb">We’ll match its notes to your top 3 Mayja scents.</span>' +
-          '<span class="option__cta">NAME IT <span>→</span></span>' +
-        '</button>' +
-        '<button class="option option--quiz" data-anim data-nav="quiz">' +
-          '<span class="kicker">OPTION 2</span>' +
-          '<span class="option__title">“Surprise me.”</span>' +
-          '<span class="option__blurb">Two quick taps and your top 3 appear.</span>' +
-          '<span class="option__cta">10-SEC QUIZ <span>→</span></span>' +
-        '</button>' +
+        (S.isStaff()
+          ? '<button class="option" data-anim data-nav="search">' +
+              '<span class="kicker">ASK THIS FIRST</span>' +
+              '<span class="option__title">“What do you wear now?”</span>' +
+              '<span class="option__blurb">Type any scent ' + G.pronoun + ' names — ' +
+                'ours or a designer. The closest three Mayja scents come back ranked.</span>' +
+              '<span class="option__cta">LOOK IT UP <span>→</span></span>' +
+            '</button>' +
+            '<button class="option option--quiz" data-anim data-nav="quiz">' +
+              '<span class="kicker">IF ' + G.pronoun.toUpperCase() + ' CAN’T NAME ONE</span>' +
+              '<span class="option__title">“Sweet or fresh?”</span>' +
+              '<span class="option__blurb">A family and a couple of moods. Quicker than ' +
+                /* object pronoun, not possessive: "waiting for him", never
+                 * "waiting for his". */
+                'waiting for ' + G.word + ' to think of a name.</span>' +
+              '<span class="option__cta">RUN THE QUIZ <span>→</span></span>' +
+            '</button>'
+          : '<button class="option" data-anim data-nav="search">' +
+              '<span class="kicker">OPTION 1</span>' +
+              '<span class="option__title">“I have a favorite.”</span>' +
+              '<span class="option__blurb">We’ll match its notes to your top 3 Mayja scents.</span>' +
+              '<span class="option__cta">NAME IT <span>→</span></span>' +
+            '</button>' +
+            '<button class="option option--quiz" data-anim data-nav="quiz">' +
+              '<span class="kicker">OPTION 2</span>' +
+              '<span class="option__title">“Surprise me.”</span>' +
+              '<span class="option__blurb">Two quick taps and your top 3 appear.</span>' +
+              '<span class="option__cta">10-SEC QUIZ <span>→</span></span>' +
+            '</button>') +
       '</section>' +
 
       '<section data-anim style="margin-top:22px">' +
         '<div class="strip-head">' +
-          '<h3>Explore ' + G.poss + ' scent families</h3>' +
+          '<h3>' + (S.isStaff() ? 'Walk ' + G.word + ' through the families'
+                                 : 'Explore ' + G.poss + ' scent families') + '</h3>' +
           '<button class="link-btn" data-nav="fams">SEE ALL →</button>' +
         '</div>' +
         '<div class="strip">' + strip + '</div>' +
