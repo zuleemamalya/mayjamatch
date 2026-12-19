@@ -2878,3 +2878,28 @@ img { display: block; max-width: 100%; }
   .talk-card { min-height: 252px; padding: 24px 22px; }
   .talk-card__q { font-size: 26px; }
 }
+
+/* ----------------------------------------------------- the build credit */
+
+/* One line under every screen. Quiet on purpose: the rest of the page is
+   Madonna's brand, and a credit reads as confidence where a banner would
+   read as somebody else's advertisement in her room. Extra bottom space so
+   it clears the tab bar on the short screens. */
+.built-by {
+  margin: 30px 0 calc(var(--nav-h) * 0.25);
+  padding: 16px 0 6px;
+  border-top: 1px solid rgba(var(--gold-rgb), .12);
+  color: var(--faint);
+  font: 400 11px/1.5 var(--sans);
+  letter-spacing: .07em;
+  text-align: center;
+}
+.built-by a {
+  color: var(--dim);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--gold-rgb), .3);
+  padding-bottom: 1px;
+  transition: color .18s ease, border-color .18s ease;
+}
+.built-by a:hover,
+.built-by a:focus-visible { color: var(--gold); border-color: var(--gold); }

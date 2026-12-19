@@ -1557,6 +1557,22 @@
     });
   }
 
+  /* Zuleema's credit, on every screen. It sits inside the shell under
+   * whatever screen is showing, so there is one copy of it and no screen can
+   * be built that forgets it.
+   *
+   * Deliberately quiet: this is Madonna's night and her brand on the rest of
+   * the page. A credit line reads as confidence; a banner would read as
+   * somebody else's advertisement in her room. */
+  function builtBy() {
+    return '' +
+    '<footer class="built-by">' +
+      'Powered by ' +
+      '<a href="https://isaacandco.co" target="_blank" rel="noopener noreferrer">' +
+        'Isaac &amp; Co. Consulting</a>' +
+    '</footer>';
+  }
+
   function render() {
     if (io) { io.disconnect(); io = null; }
 
@@ -1567,6 +1583,7 @@
       '<div class="app">' +
         '<div class="shell">' + header() +
           (owns(SCREENS, state.screen) ? SCREENS[state.screen]() : homeScreen()) +
+          builtBy() +
         '</div>' +
         tabbar() +
       '</div>' + overlay;
