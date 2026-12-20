@@ -1557,13 +1557,16 @@
     });
   }
 
-  /* Zuleema's credit, on every screen. It sits inside the shell under
-   * whatever screen is showing, so there is one copy of it and no screen can
-   * be built that forgets it.
+  /* Zuleema's credit: a thin banner across the very top, above the
+   * masthead. It is rendered once in the app frame rather than per screen,
+   * so there is one copy of it and no screen can be written later that
+   * forgets it.
    *
-   * Deliberately quiet: this is Madonna's night and her brand on the rest of
-   * the page. A credit line reads as confidence; a banner would read as
-   * somebody else's advertisement in her room. */
+   * Full-bleed and outside the shell, so it spans the whole width rather
+   * than sitting inside the page gutter. It scrolls away with the page: the
+   * masthead is sticky and takes the top back as soon as anyone scrolls, so
+   * the credit is seen on arrival without holding a strip of a phone screen
+   * all evening. */
   function builtBy() {
     return '' +
     '<footer class="built-by">' +
@@ -1581,9 +1584,9 @@
 
     root.innerHTML =
       '<div class="app">' +
+        builtBy() +
         '<div class="shell">' + header() +
           (owns(SCREENS, state.screen) ? SCREENS[state.screen]() : homeScreen()) +
-          builtBy() +
         '</div>' +
         tabbar() +
       '</div>' + overlay;

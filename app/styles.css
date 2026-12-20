@@ -2881,25 +2881,27 @@ img { display: block; max-width: 100%; }
 
 /* ----------------------------------------------------- the build credit */
 
-/* One line under every screen. Quiet on purpose: the rest of the page is
-   Madonna's brand, and a credit reads as confidence where a banner would
-   read as somebody else's advertisement in her room. Extra bottom space so
-   it clears the tab bar on the short screens. */
+/* A thin banner across the very top, above the masthead. Small caps and
+   small type: it should read as a maker's mark on the frame, not as an
+   advertisement sitting on top of Madonna's brand. The masthead is sticky,
+   so this scrolls away the moment anyone moves and never holds a strip of a
+   phone screen all evening. */
 .built-by {
-  margin: 30px 0 calc(var(--nav-h) * 0.25);
-  padding: 16px 0 6px;
-  border-top: 1px solid rgba(var(--gold-rgb), .12);
-  color: var(--faint);
-  font: 400 11px/1.5 var(--sans);
-  letter-spacing: .07em;
+  padding: 7px 16px;
+  background: linear-gradient(90deg, var(--panel-3), var(--panel-4) 50%, var(--panel-3));
+  border-bottom: 1px solid rgba(var(--gold-rgb), .16);
+  color: var(--dim);
+  font: 500 9.5px/1.4 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
   text-align: center;
 }
 .built-by a {
-  color: var(--dim);
+  color: var(--gold);
   text-decoration: none;
-  border-bottom: 1px solid rgba(var(--gold-rgb), .3);
+  border-bottom: 1px solid rgba(var(--gold-rgb), .4);
   padding-bottom: 1px;
   transition: color .18s ease, border-color .18s ease;
 }
 .built-by a:hover,
-.built-by a:focus-visible { color: var(--gold); border-color: var(--gold); }
+.built-by a:focus-visible { color: var(--gold-lt); border-color: var(--gold-lt); }
